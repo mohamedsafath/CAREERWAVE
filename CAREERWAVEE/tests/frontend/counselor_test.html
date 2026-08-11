@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Counselor Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            color: #333;
+            margin-top: 0;
+        }
+        
+        #chatBox {
+            height: 400px;
+            overflow-y: auto;
+            background: #f9f9f9;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border: 1px solid #e0e0e0;
+        }
+        
+        .chat-message {
+            margin-bottom: 15px;
+            display: flex;
+            gap: 10px;
+        }
+        
+        .chat-message.user {
+            justify-content: flex-end;
+        }
+        
+        .message-content {
+            max-width: 80%;
+            padding: 10px 15px;
+            border-radius: 8px;
+            line-height: 1.5;
+        }
+        
+        .chat-message.user .message-content {
+            background: #667eea;
+            color: white;
+        }
+        
+        .chat-message.counselor .message-content {
+            background: #e8f5e9;
+            color: #333;
+        }
+        
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .input-group input {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1em;
+        }
+        
+        .input-group button {
+            padding: 10px 20px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: bold;
+        }
+        
+        .input-group button:hover {
+            background: #764ba2;
+        }
+        
+        .status {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+            display: none;
+        }
+        
+        .status.show {
+            display: block;
+        }
+        
+        .status.success {
+            background: #c8e6c9;
+            color: #2e7d32;
+        }
+        
+        .status.error {
+            background: #ffcdd2;
+            color: #c62828;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>AI Career Counselor - Debug Test</h1>
+        
+        <div id="status" class="status"></div>
+        
+        <h2>Chat</h2>
+        <div id="chatBox"></div>
+        
+        <div class="input-group">
+            <input 
+                type="text" 
+                id="chatInput" 
+                placeholder="Ask a career question..."
+                onkeypress="if(event.key==='Enter') sendChatMessage();"
+            >
+            <button onclick="sendChatMessage()">Send</button>
+        </div>
+        
+        <h3>Sample Questions to Try:</h3>
+        <ul>
+            <li>What skills do I need for data science?</li>
+            <li>What's the salary for a software engineer?</li>
+            <li>How do I choose a career?</li>
+            <li>What courses should I take?</li>
+        </ul>
+    </div>
+
+    <script>
+        function showStatus(message, type) {
+            const status = document.getElementById('status');
+            status.textContent = message;
+            status.className = `status show ${type}`;
+            setTimeout(() => {
+                status.className = 'status';
+            }, 5000);
+        }
+
+        function sendChatMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            
+            console.log('Chat input value:', message);
+            
+            if (!message) {
+                showStatus('Please enter a message', 'error');
+                return;
+            }
+
+            // Display user message
+            displayChatMessage(message, 'user');
+            input.value = '';
+
+            // Get context from localStorage (survey data)
+            let context = {};
+            try {
+                const surveyData = JSON.parse(localStorage.getItem('userSurvey') || '{}');
+                context = {
+                    skills: surveyData.skills || '',
+                    interests: surveyData.interests || '',
+                    marks10: surveyData.marks_english_10 || ''
+                };
+                console.log('Found survey data:', context);
+            } catch(e) {
+                console.log('No survey data found');
+            }
+
+            console.log('Sending message:', message);
+            console.log('Context:', context);
+            showStatus('Sending message...', 'success');
+
+            // Send to counselor
+            fetch('/counselor/ask-question', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    question: message,
+                    context: context
+                })
+            })
+            .then(r => {
+                console.log('Response status:', r.status);
+                return r.json();
+            })
+            .then(data => {
+                console.log('Response data:', data);
+                
+                if (data.success && data.answer) {
+                    showStatus('✓ Message received', 'success');
+                    displayChatMessage(data.answer, 'counselor');
+                } else if (data.answer) {
+                    showStatus('✓ Message received', 'success');
+                    displayChatMessage(data.answer, 'counselor');
+                } else if (data.error) {
+                    showStatus('Error: ' + data.error, 'error');
+                    displayChatMessage('Error: ' + data.error, 'counselor');
+                } else {
+                    showStatus('No response received', 'error');
+                    displayChatMessage('Unable to get response. Please try again.', 'counselor');
+                }
+            })
+            .catch(e => {
+                console.error('Chat error:', e);
+                showStatus('Connection error: ' + e.message, 'error');
+                displayChatMessage('Connection error. Please check your network and try again.', 'counselor');
+            });
+        }
+
+        function displayChatMessage(text, sender) {
+            const chatBox = document.getElementById('chatBox');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `chat-message ${sender}`;
+            messageDiv.innerHTML = `<div class="message-content">${escapeHtml(text)}</div>`;
+            chatBox.appendChild(messageDiv);
+            chatBox.scrollTop = chatBox.scrollHeight;
+            console.log(`Message displayed [${sender}]:`, text);
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Auto-test on load
+        console.log('Page loaded. Testing counselor endpoint...');
+        
+        // Try a test message automatically after 1 second
+        setTimeout(() => {
+            console.log('Attempting auto-test message...');
+            document.getElementById('chatInput').value = 'What skills do I need for data science?';
+            sendChatMessage();
+        }, 1000);
+    </script>
+</body>
+</html>

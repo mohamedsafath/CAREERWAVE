@@ -1,0 +1,548 @@
+/* Shared UI theme for consistent page styling */
+
+:root {
+    --cw-bg-1: #0B0F1A;
+    --cw-bg-2: #111A2A;
+    --cw-brand: #69a6ff;
+    --cw-text: #f2f7ff;
+    --cw-text-soft: #c9d3ff;
+    --cw-border-soft: rgba(130, 170, 245, 0.28);
+    --cw-panel: #232946;
+    --cw-input-bg: #181c2f;
+    --cw-btn-grad: linear-gradient(90deg, #6a5af9 0%, #33d6de 100%);
+}
+
+/* ── Light mode overrides ── */
+body.light-mode {
+    --cw-bg-1: #f7f8fc;
+    --cw-bg-2: #eef0f8;
+    --cw-brand: #5a4fcf;
+    --cw-text: #1a1b2e;
+    --cw-text-soft: #5c5f7a;
+    --cw-border-soft: rgba(90, 79, 207, 0.18);
+    --cw-panel: #ffffff;
+    --cw-input-bg: #f0f1f8;
+    --cw-btn-grad: linear-gradient(90deg, #5a4fcf 0%, #00c9a7 100%);
+    background: #f7f8fc !important;
+    color: #1a1b2e !important;
+}
+
+/* ── Override hardcoded white text everywhere ── */
+body.light-mode,
+body.light-mode p,
+body.light-mode h1,
+body.light-mode h2,
+body.light-mode h3,
+body.light-mode h4,
+body.light-mode h5,
+body.light-mode h6,
+body.light-mode span,
+body.light-mode label,
+body.light-mode li,
+body.light-mode td,
+body.light-mode th,
+body.light-mode div:not([class*="btn"]):not([class*="badge"]) {
+    color: #1a1b2e;
+}
+
+/* Keep gradient-button text white */
+body.light-mode .btn,
+body.light-mode button[style*="linear-gradient"],
+body.light-mode button[style*="background: #007"],
+body.light-mode [class*="btn"],
+body.light-mode #viewProfileBtn,
+body.light-mode #logoutBtn,
+body.light-mode #logoutDropdownBtn,
+body.light-mode .send-btn,
+body.light-mode .clf-btn {
+    color: #fff !important;
+}
+
+/* ── Dark backgrounds → light ── */
+body.light-mode body,
+body.light-mode .container,
+body.light-mode .chat-container,
+body.light-mode main,
+body.light-mode section,
+body.light-mode article {
+    background: transparent !important;
+}
+
+/* Dark card/panel backgrounds */
+body.light-mode .card,
+body.light-mode [class*="card"],
+body.light-mode [class*="panel"],
+body.light-mode [class*="box"],
+body.light-mode [class*="section"],
+body.light-mode [class*="result"],
+body.light-mode [class*="score"],
+body.light-mode [class*="quick"],
+body.light-mode .chat-box,
+body.light-mode #profilePopup {
+    background: #ffffff !important;
+    color: #1a1b2e !important;
+    border-color: rgba(90, 79, 207, 0.15) !important;
+    box-shadow: 0 2px 16px rgba(90, 79, 207, 0.09) !important;
+}
+
+/* Profile dropdown */
+body.light-mode #profile_dropdown {
+    background: #ffffff !important;
+    color: #1a1b2e !important;
+    box-shadow: 0 8px 28px rgba(90, 79, 207, 0.14) !important;
+    border-color: rgba(90, 79, 207, 0.18) !important;
+}
+body.light-mode #profile_dropdown .profile-label,
+body.light-mode #profile_dropdown #dropdown_name,
+body.light-mode #profile_dropdown span,
+body.light-mode #profile_dropdown p {
+    color: #1a1b2e !important;
+}
+body.light-mode #closeProfileBtn,
+body.light-mode .close-profile-btn {
+    background: #f0f1f8 !important;
+    color: #5a4fcf !important;
+    border-color: rgba(90,79,207,0.25) !important;
+}
+body.light-mode #logoutBtn {
+    background: #e8e9f2 !important;
+    color: #1a1b2e !important;
+}
+
+/* ── Inputs & textareas ── */
+body.light-mode input,
+body.light-mode textarea,
+body.light-mode select,
+body.light-mode .profile-input {
+    background: #f0f1f8 !important;
+    color: #1a1b2e !important;
+    border-color: rgba(90, 79, 207, 0.22) !important;
+}
+body.light-mode input::placeholder,
+body.light-mode textarea::placeholder {
+    color: #9699b0 !important;
+}
+
+/* ── Navbar ── */
+body.light-mode .navbar {
+    background: rgba(255, 255, 255, 0.92) !important;
+    border-bottom: 1px solid rgba(90, 79, 207, 0.14) !important;
+    box-shadow: 0 2px 12px rgba(90, 79, 207, 0.07) !important;
+}
+body.light-mode .navbar-logo { color: #5a4fcf !important; }
+body.light-mode .navbar-links a { color: #5c5f7a !important; }
+body.light-mode .navbar-links a:hover { color: #5a4fcf !important; }
+
+/* ── Chat bubbles ── */
+body.light-mode .chat-box {
+    background: #f0f1f8 !important;
+    box-shadow: 0 2px 12px rgba(90,79,207,0.08) !important;
+}
+body.light-mode .chat-bubble {
+    background: #e8e9f5 !important;
+    color: #1a1b2e !important;
+    box-shadow: none !important;
+}
+body.light-mode .chat-bubble.user {
+    background: linear-gradient(90deg, #5a4fcf, #00c9a7) !important;
+    color: #fff !important;
+}
+body.light-mode .chat-input-bar {
+    background: #e8e9f5 !important;
+    box-shadow: 0 2px 8px rgba(90,79,207,0.10) !important;
+}
+body.light-mode #userInput {
+    background: #fff !important;
+    color: #1a1b2e !important;
+}
+
+/* ── Recommend page: category card & buttons ── */
+body.light-mode .category-card {
+    background: #ffffff !important;
+    border-color: rgba(90, 79, 207, 0.22) !important;
+    box-shadow: 0 2px 12px rgba(90, 79, 207, 0.08) !important;
+}
+body.light-mode .category-card::before {
+    border-color: rgba(90, 79, 207, 0.12) !important;
+}
+body.light-mode .category-title {
+    color: #5a4fcf !important;
+}
+body.light-mode .cat-btn {
+    background: linear-gradient(135deg, rgba(90, 79, 207, 0.10), rgba(0, 201, 167, 0.10)) !important;
+    border: 1px solid rgba(90, 79, 207, 0.30) !important;
+    color: #1a1b2e !important;
+    font-weight: 700 !important;
+}
+body.light-mode .cat-btn:hover {
+    background: linear-gradient(135deg, rgba(90, 79, 207, 0.22), rgba(0, 201, 167, 0.18)) !important;
+    border-color: #5a4fcf !important;
+    color: #5a4fcf !important;
+    transform: translateY(-2px);
+}
+
+/* ── Home page quick-access cards ── */
+body.light-mode .home-action-card {
+    background: linear-gradient(135deg, rgba(90, 79, 207, 0.10), rgba(0, 201, 167, 0.10)) !important;
+    border-color: rgba(90, 79, 207, 0.28) !important;
+    color: #1a1b2e !important;
+}
+body.light-mode .home-action-card:hover {
+    background: linear-gradient(135deg, rgba(90, 79, 207, 0.20), rgba(0, 201, 167, 0.16)) !important;
+    border-color: #5a4fcf !important;
+}
+body.light-mode .home-action-main,
+body.light-mode .home-action-meta,
+body.light-mode .home-stat {
+    color: #1a1b2e !important;
+}
+
+/* ── Misc dark backgrounds used across pages ── */
+body.light-mode [style*="background: rgba(8"],
+body.light-mode [style*="background: rgba(9"],
+body.light-mode [style*="background: rgba(15"],
+body.light-mode [style*="background: rgba(20"],
+body.light-mode [style*="background: rgba(24"],
+body.light-mode [style*="background: rgba(30"],
+body.light-mode [style*="background: rgba(0,0,0"],
+body.light-mode [style*="background:#181"],
+body.light-mode [style*="background: #181"],
+body.light-mode [style*="background:#232"],
+body.light-mode [style*="background: #232"],
+body.light-mode [style*="background:#101"],
+body.light-mode [style*="background: #101"],
+body.light-mode [style*="background:#444"] {
+    background: #ffffff !important;
+    color: #1a1b2e !important;
+}
+
+/* ── Theme toggle button (inside profile dropdown) ── */
+#theme-toggle-btn {
+    width: 100% !important;
+    height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(130, 170, 245, 0.28);
+    color: #dbe8ff;
+    border-radius: 10px;
+    padding: 0 10px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+    margin-bottom: 0;
+}
+#theme-toggle-btn:hover {
+    background: rgba(255, 255, 255, 0.13);
+    color: #fff;
+}
+body.light-mode #theme-toggle-btn {
+    background: rgba(90, 79, 207, 0.07) !important;
+    border-color: rgba(90, 79, 207, 0.25) !important;
+    color: #5a4fcf !important;
+}
+body.light-mode #theme-toggle-btn:hover {
+    background: rgba(90, 79, 207, 0.15) !important;
+    color: #3d33a8 !important;
+}
+
+body {
+    font-family: 'Poppins', sans-serif;
+}
+
+.navbar {
+    width: 100%;
+    padding: 14px 18px !important;
+    display: flex;
+    justify-content: space-between !important;
+    align-items: center;
+    gap: 10px;
+    background: rgba(255, 255, 255, 0.03) !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+}
+
+.navbar-logo {
+    color: var(--cw-brand) !important;
+    font-size: 26px !important;
+    font-weight: 700 !important;
+    text-decoration: none !important;
+    white-space: nowrap;
+}
+
+.navbar-links {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 18px;
+}
+
+.navbar-links a {
+    color: var(--cw-text-soft) !important;
+    margin-left: 0 !important;
+    text-decoration: none;
+    transition: 0.3s ease;
+}
+
+.navbar-links a:hover {
+    color: #ffffff !important;
+}
+
+html body #profile_icon_container {
+    margin-left: 14px;
+    margin-right: 6px;
+    position: relative;
+}
+
+html body #profile_icon {
+    width: 40px !important;
+    height: 40px !important;
+    border-radius: 50%;
+    cursor: pointer;
+    background: #444;
+    border: 2px solid #888;
+    object-fit: cover;
+}
+
+html body #profile_dropdown,
+html body div#profile_dropdown,
+html body div#profile_dropdown[style] {
+    display: none;
+    position: fixed !important;
+    /* top/left/right/width are set dynamically by script.js positionDropdown() */
+    width: min(280px, calc(100vw - 20px)) !important;
+    min-width: 0 !important;
+    max-width: calc(100vw - 20px) !important;
+    background: var(--cw-panel) !important;
+    color: #fff !important;
+    box-shadow: 0 10px 28px rgba(7, 12, 27, 0.42) !important;
+    border: 1px solid var(--cw-border-soft) !important;
+    border-radius: 14px !important;
+    padding: 12px !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+    z-index: 2147483647 !important;
+    opacity: 1 !important;
+    visibility: visible;
+    overflow: hidden;
+    pointer-events: auto;
+}
+
+html body .profile-field {
+    margin-bottom: 10px !important;
+    text-align: left !important;
+}
+
+html body .profile-label {
+    font-size: 1rem !important;
+    font-weight: 600 !important;
+    margin-bottom: 6px !important;
+    display: block !important;
+}
+
+html body .profile-input {
+    width: 100% !important;
+    height: 36px;
+    padding: 8px 10px !important;
+    border-radius: 8px !important;
+    border: 1px solid #444 !important;
+    background: var(--cw-input-bg) !important;
+    color: #fff !important;
+    font-size: 0.96rem !important;
+}
+
+html body .profile-actions {
+    display: grid;
+    gap: 8px;
+    margin-top: 0 !important;
+}
+
+html body #viewProfileBtn,
+html body #logoutBtn,
+html body #closeProfileBtn,
+html body .close-profile-btn {
+    display: block !important;
+    width: 100% !important;
+    height: 38px;
+    padding: 0 10px !important;
+    border-radius: 10px !important;
+    font-size: 0.98rem !important;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: none !important;
+}
+
+html body #viewProfileBtn {
+    margin: 0 !important;
+    background: var(--cw-btn-grad) !important;
+    color: #fff !important;
+    border: none !important;
+}
+
+html body #logoutBtn {
+    margin: 0 !important;
+    background: #444 !important;
+    color: #fff !important;
+    border: none !important;
+}
+
+html body #closeProfileBtn,
+html body .close-profile-btn {
+    margin: 0 !important;
+    background: rgba(24, 29, 51, 0.9) !important;
+    color: #dbe8ff !important;
+    border: 1px solid rgba(143, 170, 225, 0.35) !important;
+}
+
+@media (max-width: 880px) {
+    .navbar {
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+}
+
+@media (max-width: 560px) {
+    .navbar-links {
+        gap: 10px;
+    }
+
+    html body #profile_dropdown,
+    html body div#profile_dropdown,
+    html body div#profile_dropdown[style] {
+        /* On mobile, JS positionDropdown() will clamp left to stay in viewport */
+        width: calc(100vw - 16px) !important;
+        max-width: calc(100vw - 16px) !important;
+    }
+}
+
+/* ════════════════════════════════════════════════════════════
+   AI Counselor page — light mode overrides
+   ════════════════════════════════════════════════════════════ */
+body.light-mode .counselor-layout,
+body.light-mode .chat-panel,
+body.light-mode .chat-messages {
+    background: #ffffff !important;
+}
+body.light-mode .sidebar {
+    background: #f7f8fc !important;
+    border-right-color: rgba(90, 79, 207, 0.15) !important;
+}
+body.light-mode .sidebar-title {
+    color: #5a4fcf !important;
+}
+body.light-mode .career-badge {
+    background: linear-gradient(135deg, rgba(90,79,207,0.08), rgba(6,214,160,0.05)) !important;
+    border-color: rgba(90,79,207,0.2) !important;
+}
+body.light-mode .profile-card {
+    background: #eef0fa !important;
+    border-color: rgba(90,79,207,0.12) !important;
+}
+body.light-mode .profile-row {
+    border-bottom-color: rgba(90,79,207,0.08) !important;
+}
+body.light-mode .profile-row .lbl {
+    color: #5a4fcf !important;
+}
+body.light-mode .profile-row .val {
+    color: #1a1b2e !important;
+}
+body.light-mode .qa-btn {
+    background: #eef0fa !important;
+    border-color: rgba(90,79,207,0.15) !important;
+    color: #1a1b2e !important;
+}
+body.light-mode .qa-btn:hover {
+    background: rgba(90,79,207,0.12) !important;
+    border-color: rgba(90,79,207,0.35) !important;
+    color: #5a4fcf !important;
+}
+body.light-mode .chat-header {
+    background: #f7f8fc !important;
+    border-bottom-color: rgba(90,79,207,0.12) !important;
+}
+body.light-mode .chat-header .info .name {
+    color: #1a1b2e !important;
+}
+body.light-mode .chat-header .info .status {
+    color: #5a4fcf !important;
+}
+body.light-mode .header-action-btn {
+    background: rgba(90,79,207,0.07) !important;
+    border-color: rgba(90,79,207,0.18) !important;
+    color: #5a4fcf !important;
+}
+body.light-mode .header-action-btn:hover {
+    background: rgba(90,79,207,0.14) !important;
+    color: #1a1b2e !important;
+}
+/* Bot message bubble */
+body.light-mode .msg.bot .bubble {
+    background: #eef0fa !important;
+    border-color: rgba(90,79,207,0.15) !important;
+    color: #1a1b2e !important;
+}
+/* User message bubble */
+body.light-mode .msg.user .bubble {
+    background: linear-gradient(135deg, rgba(90,79,207,0.12), rgba(6,214,160,0.08)) !important;
+    border-color: rgba(90,79,207,0.25) !important;
+    color: #1a1b2e !important;
+}
+/* Bubble content */
+body.light-mode .msg .bubble h1,
+body.light-mode .msg .bubble h2 {
+    color: #5a4fcf !important;
+}
+body.light-mode .msg .bubble h3 {
+    color: #2563eb !important;
+}
+body.light-mode .msg .bubble strong {
+    color: #1a1b2e !important;
+}
+body.light-mode .msg .bubble li,
+body.light-mode .msg .bubble p {
+    color: #1a1b2e !important;
+}
+body.light-mode .msg .bubble em {
+    color: #4b5563 !important;
+}
+body.light-mode .msg .bubble code {
+    background: rgba(90,79,207,0.1) !important;
+    color: #1a1b2e !important;
+}
+body.light-mode .msg .bubble pre {
+    background: #eef0fa !important;
+    border-color: rgba(90,79,207,0.12) !important;
+    color: #1a1b2e !important;
+}
+body.light-mode .msg .bubble a {
+    color: #5a4fcf !important;
+}
+/* Chat input */
+body.light-mode .chat-input-bar {
+    background: #f7f8fc !important;
+}
+body.light-mode .chat-input-wrap {
+    background: #ffffff !important;
+    border: 1px solid rgba(90,79,207,0.2) !important;
+}
+body.light-mode .chat-input-wrap textarea {
+    color: #1a1b2e !important;
+    background: transparent !important;
+}
+body.light-mode .chat-input-wrap textarea::placeholder {
+    color: rgba(26,27,46,0.38) !important;
+}
+/* Typing dots in light mode */
+body.light-mode .typing-indicator .dot {
+    background: #5a4fcf !important;
+}
+/* Message avatar */
+body.light-mode .msg.user .msg-avatar {
+    background: rgba(90,79,207,0.12) !important;
+}

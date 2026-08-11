@@ -1,0 +1,66 @@
+{
+  "Technology": [
+    "Software Developer",
+    "AI/Machine Learning Engineer",
+    "Data Scientist",
+    "Cybersecurity Analyst",
+    "Cloud Architect",
+    "UX/UI Designer",
+    "DevOps Engineer",
+    "Blockchain Developer"
+  ],
+  "Healthcare": [
+    "Physician / Surgeon",
+    "Nurse Practitioner",
+    "Physician Assistant",
+    "Physical Therapist",
+    "Pharmacist",
+    "Psychologist",
+    "Biomedical Engineer",
+    "Medical Lab Technician"
+  ],
+  "Business & Finance": [
+    "Investment Banker",
+    "Financial Analyst",
+    "Marketing Manager",
+    "Human Resources Manager",
+    "Management Consultant",
+    "Accountant (CPA/CA)",
+    "Project Manager",
+    "Actuary"
+  ],
+  "Engineering & Trades": [
+    "Civil Engineer",
+    "Mechanical Engineer",
+    "Electrical Engineer",
+    "Robotics Engineer",
+    "Electrician",
+    "Plumber",
+    "HVAC Technician",
+    "Welder"
+  ],
+  "Creative & Media": [
+    "Graphic Designer",
+    "Content Creator / Strategist",
+    "Art Director",
+    "Video Editor",
+    "Public Relations Specialist",
+    "Copywriter",
+    "Animator"
+  ],
+  "Education & Public Service": [
+    "University Professor",
+    "K-12 Teacher",
+    "Social Worker",
+    "Lawyer / Attorney",
+    "Police Officer / Detective",
+    "Firefighter",
+    "Urban Planner"
+  ],
+  "Sustainability": [
+    "Sustainability Consultant",
+    "Renewable Energy Engineer",
+    "Environmental Scientist",
+    "ESG Analyst"
+  ]
+}

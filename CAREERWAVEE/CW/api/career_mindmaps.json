@@ -1,0 +1,510 @@
+[
+  {
+    "name": "Teacher",
+    "children": [
+      {"name": "Education", "children": [
+        {"name": "Bachelor's Degree"},
+        {"name": "Teaching Certification"},
+        {"name": "Master's Degree (optional)"}
+      ]},
+      {"name": "Skills", "children": [
+        {"name": "Communication"},
+        {"name": "Subject Expertise"},
+        {"name": "Classroom Management"}
+      ]},
+      {"name": "Career Progression", "children": [
+        {"name": "School Teacher"},
+        {"name": "Department Head"},
+        {"name": "Principal"},
+        {"name": "Education Consultant"}
+      ]},
+      {"name": "Alternative Paths", "children": [
+        {"name": "Corporate Trainer"},
+        {"name": "Curriculum Developer"},
+        {"name": "EdTech Specialist"}
+      ]}
+    ]
+  },
+  {
+    "name": "Software Engineer",
+    "children": [
+      {"name": "Education", "children": [
+        {"name": "Bachelor's in CS/IT"},
+        {"name": "Coding Bootcamp (optional)"},
+        {"name": "Master's in CS (optional)"}
+      ]},
+      {"name": "Skills", "children": [
+        {"name": "Programming"},
+        {"name": "Problem Solving"},
+        {"name": "Teamwork"}
+      ]},
+      {"name": "Career Progression", "children": [
+        {"name": "Junior Developer"},
+        {"name": "Software Engineer"},
+        {"name": "Senior Engineer"},
+        {"name": "Tech Lead"},
+        {"name": "Engineering Manager"}
+      ]},
+      {"name": "Alternative Paths", "children": [
+        {"name": "Product Manager"},
+        {"name": "Startup Founder"},
+        {"name": "DevOps Engineer"}
+      ]}
+    ]
+  },
+  {
+    "name": "Doctor",
+    "children": [
+      {"name": "Education", "children": [
+        {"name": "MBBS"},
+        {"name": "Internship"},
+        {"name": "Postgraduate (MD/MS)"},
+        {"name": "Super-specialization (optional)"}
+      ]},
+      {"name": "Skills", "children": [
+        {"name": "Medical Knowledge"},
+        {"name": "Empathy"},
+        {"name": "Attention to Detail"}
+      ]},
+      {"name": "Career Progression", "children": [
+        {"name": "Resident Doctor"},
+        {"name": "Consultant"},
+        {"name": "Department Head"},
+        {"name": "Hospital Administrator"}
+      ]},
+      {"name": "Alternative Paths", "children": [
+        {"name": "Medical Researcher"},
+        {"name": "Medical Educator"},
+        {"name": "Healthcare Entrepreneur"}
+      ]}
+    ]
+  },
+  {
+    "name": "Accountant",
+    "children": [
+      {"name": "Education", "children": [
+        {"name": "Bachelor's in Commerce"},
+        {"name": "CA/CPA Certification"},
+        {"name": "Master's in Finance (optional)"}
+      ]},
+      {"name": "Skills", "children": [
+        {"name": "Analytical Skills"},
+        {"name": "Attention to Detail"},
+        {"name": "Financial Reporting"}
+      ]},
+      {"name": "Career Progression", "children": [
+        {"name": "Junior Accountant"},
+        {"name": "Accountant"},
+        {"name": "Senior Accountant"},
+        {"name": "Finance Manager"},
+        {"name": "CFO"}
+      ]},
+      {"name": "Alternative Paths", "children": [
+        {"name": "Auditor"},
+        {"name": "Tax Consultant"},
+        {"name": "Financial Analyst"}
+      ]}
+    ]
+  },
+  {
+    "name": "Data Scientist",
+    "children": [
+      {"name": "Education", "children": [
+        {"name": "Bachelor's in Math/CS/Stats"},
+        {"name": "Master's in Data Science (optional)"},
+        {"name": "Online Certifications"}
+      ]},
+      {"name": "Skills", "children": [
+        {"name": "Statistics"},
+        {"name": "Programming"},
+        {"name": "Machine Learning"}
+      ]},
+      {"name": "Career Progression", "children": [
+        {"name": "Data Analyst"},
+        {"name": "Data Scientist"},
+        {"name": "Senior Data Scientist"},
+        {"name": "Lead Data Scientist"}
+      ]},
+      {"name": "Alternative Paths", "children": [
+        {"name": "AI Engineer"},
+        {"name": "Business Analyst"},
+        {"name": "Research Scientist"}
+      ]}
+    ]
+  },
+  {
+    "name": "Civil Engineer",
+    "children": [
+      {"name": "Education", "children": [
+        {"name": "Bachelor's in Civil Engineering"},
+        {"name": "Master's in Structural Engineering (optional)"}
+      ]},
+      {"name": "Skills", "children": [
+        {"name": "Structural Analysis"},
+        {"name": "Project Management"},
+        {"name": "AutoCAD"}
+      ]},
+      {"name": "Career Progression", "children": [
+        {"name": "Site Engineer"},
+        {"name": "Project Engineer"},
+        {"name": "Senior Engineer"},
+        {"name": "Project Manager"}
+      ]},
+      {"name": "Alternative Paths", "children": [
+        {"name": "Urban Planner"},
+        {"name": "Construction Manager"},
+        {"name": "Consultant"}
+      ]}
+    ]
+  },
+  {
+    "name": "Lawyer",
+    "children": [
+      {"name": "Education", "children": [
+        {"name": "Bachelor's in Law (LLB)"},
+        {"name": "Bar Exam"},
+        {"name": "Master's in Law (optional)"}
+      ]},
+      {"name": "Skills", "children": [
+        {"name": "Legal Research"},
+        {"name": "Advocacy"},
+        {"name": "Negotiation"}
+      ]},
+      {"name": "Career Progression", "children": [
+        {"name": "Junior Associate"},
+        {"name": "Associate"},
+        {"name": "Senior Associate"},
+        {"name": "Partner"}
+      ]},
+      {"name": "Alternative Paths", "children": [
+        {"name": "Legal Advisor"},
+        {"name": "Corporate Counsel"},
+        {"name": "Judge"}
+      ]}
+    ]
+  },
+  {
+    "name": "Nurse",
+    "children": [
+      {"name": "Education", "children": [
+        {"name": "Bachelor's in Nursing (BSc Nursing)"},
+        {"name": "Nursing License"},
+        {"name": "Master's in Nursing (optional)"}
+      ]},
+      {"name": "Skills", "children": [
+        {"name": "Patient Care"},
+        {"name": "Critical Thinking"},
+        {"name": "Communication"}
+      ]},
+      {"name": "Career Progression", "children": [
+        {"name": "Staff Nurse"},
+        {"name": "Senior Nurse"},
+        {"name": "Nurse Supervisor"},
+        {"name": "Nurse Manager"}
+      ]},
+      {"name": "Alternative Paths", "children": [
+        {"name": "Nurse Educator"},
+        {"name": "Nurse Practitioner"},
+        {"name": "Healthcare Administrator"}
+      ]}
+    ]
+  },
+  {
+    "name": "Graphic Designer",
+    "children": [
+      {"name": "Education", "children": [
+        {"name": "Bachelor's in Design"},
+        {"name": "Diploma in Graphic Design"}
+      ]},
+      {"name": "Skills", "children": [
+        {"name": "Adobe Creative Suite"},
+        {"name": "Creativity"},
+        {"name": "Typography"}
+      ]},
+      {"name": "Career Progression", "children": [
+        {"name": "Junior Designer"},
+        {"name": "Graphic Designer"},
+        {"name": "Senior Designer"},
+        {"name": "Art Director"}
+      ]},
+      {"name": "Alternative Paths", "children": [
+        {"name": "UI/UX Designer"},
+        {"name": "Illustrator"},
+        {"name": "Brand Manager"}
+      ]}
+    ]
+  },
+  {
+    "name": "Cybersecurity Analyst",
+    "children": [
+      {"name": "Education", "children": [
+        {"name": "Bachelor's in CS/IT/Cybersecurity"},
+        {"name": "Security Certifications (Security+, CEH)"},
+        {"name": "Advanced Certification (CISSP) (optional)"}
+      ]},
+      {"name": "Skills", "children": [
+        {"name": "Network Security"},
+        {"name": "Threat Detection"},
+        {"name": "Incident Response"}
+      ]},
+      {"name": "Career Progression", "children": [
+        {"name": "Security Operations Center Analyst"},
+        {"name": "Cybersecurity Analyst"},
+        {"name": "Senior Security Analyst"},
+        {"name": "Security Engineer"},
+        {"name": "Security Architect"}
+      ]},
+      {"name": "Alternative Paths", "children": [
+        {"name": "Penetration Tester"},
+        {"name": "Digital Forensics Specialist"},
+        {"name": "Governance Risk and Compliance Analyst"}
+      ]}
+    ]
+  },
+  {
+    "name": "Mechanical Engineer",
+    "children": [
+      {"name": "Education", "children": [
+        {"name": "Bachelor's in Mechanical Engineering"},
+        {"name": "CAD and Simulation Certifications"},
+        {"name": "Master's in Mechanical/Robotics (optional)"}
+      ]},
+      {"name": "Skills", "children": [
+        {"name": "Thermodynamics"},
+        {"name": "CAD Design"},
+        {"name": "Problem Solving"}
+      ]},
+      {"name": "Career Progression", "children": [
+        {"name": "Graduate Trainee Engineer"},
+        {"name": "Mechanical Design Engineer"},
+        {"name": "Senior Mechanical Engineer"},
+        {"name": "Engineering Lead"},
+        {"name": "Plant or Operations Manager"}
+      ]},
+      {"name": "Alternative Paths", "children": [
+        {"name": "Automotive Engineer"},
+        {"name": "Robotics Engineer"},
+        {"name": "Product Development Manager"}
+      ]}
+    ]
+  },
+  {
+    "name": "Psychologist",
+    "children": [
+      {"name": "Education", "children": [
+        {"name": "Bachelor's in Psychology"},
+        {"name": "Master's in Clinical/Counseling Psychology"},
+        {"name": "License and Supervised Practice"}
+      ]},
+      {"name": "Skills", "children": [
+        {"name": "Counseling"},
+        {"name": "Assessment"},
+        {"name": "Empathy and Communication"}
+      ]},
+      {"name": "Career Progression", "children": [
+        {"name": "Assistant Psychologist"},
+        {"name": "Counseling Psychologist"},
+        {"name": "Clinical Psychologist"},
+        {"name": "Senior Consultant Psychologist"},
+        {"name": "Program Director"}
+      ]},
+      {"name": "Alternative Paths", "children": [
+        {"name": "School Psychologist"},
+        {"name": "Organizational Psychologist"},
+        {"name": "Research Psychologist"}
+      ]}
+    ]
+  },
+  {
+    "name": "Architect",
+    "children": [
+      {"name": "Education", "children": [
+        {"name": "Bachelor's in Architecture"},
+        {"name": "Professional License"},
+        {"name": "Master's in Architecture (optional)"}
+      ]},
+      {"name": "Skills", "children": [
+        {"name": "Architectural Design"},
+        {"name": "3D Modeling"},
+        {"name": "Project Coordination"}
+      ]},
+      {"name": "Career Progression", "children": [
+        {"name": "Junior Architect"},
+        {"name": "Project Architect"},
+        {"name": "Senior Architect"},
+        {"name": "Design Manager"},
+        {"name": "Principal Architect"}
+      ]},
+      {"name": "Alternative Paths", "children": [
+        {"name": "Urban Designer"},
+        {"name": "Sustainable Design Consultant"},
+        {"name": "Interior Architect"}
+      ]}
+    ]
+  },
+  {
+    "name": "Digital Marketing Specialist",
+    "children": [
+      {"name": "Education", "children": [
+        {"name": "Bachelor's in Marketing/Business"},
+        {"name": "Certifications in SEO and Analytics"},
+        {"name": "Advanced Certification in Performance Marketing (optional)"}
+      ]},
+      {"name": "Skills", "children": [
+        {"name": "SEO and SEM"},
+        {"name": "Content Strategy"},
+        {"name": "Data Analytics"}
+      ]},
+      {"name": "Career Progression", "children": [
+        {"name": "Marketing Intern"},
+        {"name": "Digital Marketing Executive"},
+        {"name": "Digital Marketing Specialist"},
+        {"name": "Performance Marketing Manager"},
+        {"name": "Head of Growth"}
+      ]},
+      {"name": "Alternative Paths", "children": [
+        {"name": "Brand Strategist"},
+        {"name": "Product Marketing Manager"},
+        {"name": "Content Marketing Lead"}
+      ]}
+    ]
+  },
+  {
+    "name": "Pilot",
+    "children": [
+      {"name": "Education", "children": [
+        {"name": "12th with Physics and Math"},
+        {"name": "DGCA Ground School and Exams"},
+        {"name": "Commercial Pilot License (CPL)"},
+        {"name": "Type Rating for Aircraft"}
+      ]},
+      {"name": "Skills", "children": [
+        {"name": "Situational Awareness"},
+        {"name": "Navigation and Communication"},
+        {"name": "Discipline and Decision Making"}
+      ]},
+      {"name": "Career Progression", "children": [
+        {"name": "Student Pilot"},
+        {"name": "First Officer"},
+        {"name": "Senior First Officer"},
+        {"name": "Captain"},
+        {"name": "Flight Training Captain"}
+      ]},
+      {"name": "Alternative Paths", "children": [
+        {"name": "Flight Instructor"},
+        {"name": "Corporate Pilot"},
+        {"name": "Aviation Safety Analyst"}
+      ]}
+    ]
+  },
+  {
+    "name": "Chartered Accountant (CA)",
+    "children": [
+      {"name": "Education", "children": [
+        {"name": "12th in Commerce or Any Stream"},
+        {"name": "CA Foundation"},
+        {"name": "CA Intermediate"},
+        {"name": "Articleship Training"},
+        {"name": "CA Final"}
+      ]},
+      {"name": "Skills", "children": [
+        {"name": "Accounting and Auditing"},
+        {"name": "Taxation and Compliance"},
+        {"name": "Financial Analysis"}
+      ]},
+      {"name": "Career Progression", "children": [
+        {"name": "Articleship Trainee"},
+        {"name": "Audit Associate"},
+        {"name": "Chartered Accountant"},
+        {"name": "Finance Controller"},
+        {"name": "Chief Financial Officer"}
+      ]},
+      {"name": "Alternative Paths", "children": [
+        {"name": "Tax Consultant"},
+        {"name": "Forensic Auditor"},
+        {"name": "Investment Analyst"}
+      ]}
+    ]
+  },
+  {
+    "name": "Sales Executive",
+    "children": [
+      {"name": "Education", "children": [
+        {"name": "Bachelor's in Business or Marketing"},
+        {"name": "CRM and Sales Certifications"},
+        {"name": "Negotiation Workshops"}
+      ]},
+      {"name": "Skills", "children": [
+        {"name": "Prospecting"},
+        {"name": "Negotiation"},
+        {"name": "Relationship Building"}
+      ]},
+      {"name": "Career Progression", "children": [
+        {"name": "Sales Intern"},
+        {"name": "Sales Executive"},
+        {"name": "Senior Sales Executive"},
+        {"name": "Sales Manager"},
+        {"name": "Regional Sales Head"}
+      ]},
+      {"name": "Alternative Paths", "children": [
+        {"name": "Business Development Manager"},
+        {"name": "Account Manager"},
+        {"name": "Customer Success Lead"}
+      ]}
+    ]
+  },
+  {
+    "name": "Cabin Crew",
+    "children": [
+      {"name": "Education", "children": [
+        {"name": "12th Pass"},
+        {"name": "Cabin Crew Training"},
+        {"name": "Aviation Safety and Service Certification"}
+      ]},
+      {"name": "Skills", "children": [
+        {"name": "Customer Service"},
+        {"name": "Emergency Handling"},
+        {"name": "Communication"}
+      ]},
+      {"name": "Career Progression", "children": [
+        {"name": "Trainee Cabin Crew"},
+        {"name": "Cabin Crew"},
+        {"name": "Senior Cabin Crew"},
+        {"name": "Lead Cabin Crew"},
+        {"name": "In-flight Services Manager"}
+      ]},
+      {"name": "Alternative Paths", "children": [
+        {"name": "Ground Staff Supervisor"},
+        {"name": "Corporate Hospitality Manager"},
+        {"name": "Aviation Trainer"}
+      ]}
+    ]
+  },
+  {
+    "name": "Product Manager",
+    "children": [
+      {"name": "Education", "children": [
+        {"name": "Bachelor's in Engineering or Business"},
+        {"name": "Product Management Certification"},
+        {"name": "MBA (optional)"}
+      ]},
+      {"name": "Skills", "children": [
+        {"name": "Product Strategy"},
+        {"name": "User Research"},
+        {"name": "Stakeholder Management"}
+      ]},
+      {"name": "Career Progression", "children": [
+        {"name": "Associate Product Manager"},
+        {"name": "Product Manager"},
+        {"name": "Senior Product Manager"},
+        {"name": "Group Product Manager"},
+        {"name": "Director of Product"}
+      ]},
+      {"name": "Alternative Paths", "children": [
+        {"name": "Program Manager"},
+        {"name": "Founder"},
+        {"name": "Product Consultant"}
+      ]}
+    ]
+  }
+]

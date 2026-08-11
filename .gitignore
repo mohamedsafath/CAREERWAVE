@@ -1,0 +1,77 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Virtual environments & local site-packages
+.venv/
+venv/
+ENV/
+env/
+Lib/
+Scripts/
+CAREERWAVEE/Lib/
+CAREERWAVEE/Scripts/
+CAREERWAVEE/Include/
+CAREERWAVEE/etc/
+CAREERWAVEE/share/
+
+# Environment variables – NEVER commit secrets
+.env
+.env.*
+!.env.example
+
+# Datasets and Large Data Files
+*.csv
+*.xlsx
+*.xls
+*.tsv
+data/
+datasets/
+raw_data/
+
+# ML models & binaries
+*.pkl
+*.joblib
+*.h5
+*.pt
+*.pth
+*.dll
+*.exe
+
+# Database files
+*.db
+*.sqlite
+*.sqlite3
+
+# Presentations and Documents
+*.ppt
+*.pptx
+*.key
+*.doc
+*.docx
+*.pdf
+
+# Compressed Archives
+*.zip
+*.tar
+*.gz
+*.7z
+__MACOSX/
+
+# Logs and audit artifacts
+*.log
+*.json.log
+search_results.json
+audit_output.txt
+full_audit_report.json
+
+# macOS
+.DS_Store
+
+# Editors
+.idea/
+.vscode/
+*.swp
+*~

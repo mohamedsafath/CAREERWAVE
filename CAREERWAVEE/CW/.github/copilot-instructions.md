@@ -1,0 +1,4 @@
+- [x] Project structure created for CareerWave FastAPI backend
+- [x] All routers, services, schemas, and requirements files added
+- [x] .env file created
+- [ ] Ready for further customization or frontend integration

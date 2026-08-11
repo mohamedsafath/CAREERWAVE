@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Counselor Test</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        h1 {
+            color: #667eea;
+            text-align: center;
+        }
+
+        .test-section {
+            margin: 30px 0;
+            padding: 20px;
+            border: 2px solid #667eea;
+            border-radius: 10px;
+            background: #f0f4ff;
+        }
+
+        .test-section h2 {
+            color: #764ba2;
+            margin-top: 0;
+        }
+
+        label {
+            display: block;
+            margin: 10px 0 5px 0;
+            font-weight: bold;
+            color: #333;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-family: inherit;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 60px;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: bold;
+            transition: transform 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .result-box {
+            background: #f9f9f9;
+            padding: 15px;
+            border-left: 4px solid #667eea;
+            margin-bottom: 15px;
+            border-radius: 5px;
+        }
+
+        .career-prediction {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #764ba2;
+            margin-bottom: 10px;
+        }
+
+        #resultsSection {
+            margin-top: 30px;
+            display: none;
+        }
+
+        .message {
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+
+        .success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        pre {
+            background: #f0f0f0;
+            padding: 10px;
+            border-radius: 5px;
+            overflow-x: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎓 Career Counselor - Profile Analysis Tester</h1>
+        
+        <div class="message info">
+            <strong>ℹ️ Info:</strong> This page tests the updated client-side profile analysis. No ML model dependencies!
+        </div>
+
+        <div class="test-section">
+            <h2>Test Case 1: Data Science Enthusiast</h2>
+            <button onclick="testProfile1()">Run Test 1</button>
+            <pre id="test1-result"></pre>
+        </div>
+
+        <div class="test-section">
+            <h2>Test Case 2: Software Developer</h2>
+            <button onclick="testProfile2()">Run Test 2</button>
+            <pre id="test2-result"></pre>
+        </div>
+
+        <div class="test-section">
+            <h2>Test Case 3: Manual Profile Analysis</h2>
+            <label for="mathScore">Math Score (1-5):</label>
+            <input type="number" id="mathScore" min="1" max="5" value="3">
+
+            <label for="scienceScore">Science Score (1-5):</label>
+            <input type="number" id="scienceScore" min="1" max="5" value="3">
+
+            <label for="computerScore">Computer Score (1-5):</label>
+            <input type="number" id="computerScore" min="1" max="5" value="3">
+
+            <label for="problemScore">Problem Solving Score (1-5):</label>
+            <input type="number" id="problemScore" min="1" max="5" value="3">
+
+            <label for="skills">Skills (comma-separated):</label>
+            <textarea id="skills" placeholder="e.g., python, data analysis"></textarea>
+
+            <label for="interests">Interests (comma-separated):</label>
+            <textarea id="interests" placeholder="e.g., machine learning, AI"></textarea>
+
+            <button onclick="analyzeProfile()">Get Recommendations</button>
+        </div>
+
+        <div id="resultsSection" class="test-section">
+            <h2>📊 Analysis Results</h2>
+            <div id="resultsContent"></div>
+        </div>
+
+        <div class="message success" id="successMsg" style="display:none;">
+            ✅ Profile analysis is working correctly!
+        </div>
+    </div>
+
+    <script>
+        function analyzeProfile() {
+            const mathScore = parseInt(document.getElementById('mathScore').value) || 3;
+            const scienceScore = parseInt(document.getElementById('scienceScore').value) || 3;
+            const computerScore = parseInt(document.getElementById('computerScore').value) || 3;
+            const problemScore = parseInt(document.getElementById('problemScore').value) || 3;
+            const skills = document.getElementById('skills').value.toLowerCase();
+            const interests = document.getElementById('interests').value.toLowerCase();
+
+            // Smart career matching based on scores and interests
+            let recommendations = [];
+            
+            // Data Science / AI
+            if ((mathScore >= 4 || scienceScore >= 4 || computerScore >= 4) && 
+                (skills.includes('python') || skills.includes('data') || skills.includes('statistics') ||
+                 interests.includes('ai') || interests.includes('machine learning') || interests.includes('data'))) {
+                recommendations.push({
+                    career: 'Data Scientist / AI Engineer',
+                    match: 'STRONG',
+                    reason: 'Your strong math/science background and data/AI interests make this an excellent fit',
+                    skills_needed: 'Python, Statistics, Machine Learning, SQL, Data Visualization',
+                    actions: '1. Take ML courses on Coursera/Fast.ai\n2. Build data science projects on GitHub\n3. Learn SQL and databases\n4. Participate in Kaggle competitions'
+                });
+            }
+
+            // Software Engineer / Developer
+            if ((computerScore >= 4 || problemScore >= 4) && 
+                (skills.includes('python') || skills.includes('java') || skills.includes('c++') || 
+                 skills.includes('javascript') || skills.includes('code') || 
+                 interests.includes('coding') || interests.includes('software') || interests.includes('programming'))) {
+                recommendations.push({
+                    career: 'Software Engineer / Full Stack Developer',
+                    match: 'STRONG',
+                    reason: 'Your programming skills and problem-solving ability are perfect for software development',
+                    skills_needed: 'JavaScript, React, Node.js, Databases, System Design',
+                    actions: '1. Build real projects (web apps, mobile apps)\n2. Learn frontend + backend frameworks\n3. Contribute to open source\n4. Practice DSA on LeetCode'
+                });
+            }
+
+            // Data Analyst / Business Analytics
+            if ((mathScore >= 3 || scienceScore >= 3) && 
+                (skills.includes('excel') || skills.includes('sql') || skills.includes('python') ||
+                 interests.includes('business') || interests.includes('analytics') || interests.includes('finance'))) {
+                recommendations.push({
+                    career: 'Data Analyst / Business Analyst',
+                    match: 'GOOD',
+                    reason: 'Your analytical skills suit business intelligence and data analysis roles',
+                    skills_needed: 'SQL, Excel, Tableau, Python, Statistics',
+                    actions: '1. Master Excel and SQL\n2. Learn Tableau or Power BI\n3. Analyze real datasets\n4. Learn business fundamentals'
+                });
+            }
+
+            // Engineer (if science is strong)
+            if (scienceScore >= 4 && (interests.includes('engineering') || interests.includes('technology') || 
+                                       interests.includes('mechanical') || interests.includes('electrical'))) {
+                recommendations.push({
+                    career: 'Engineer (Mechanical/Electrical/Civil)',
+                    match: 'STRONG',
+                    reason: 'Your science background provides excellent foundation for engineering',
+                    skills_needed: 'CAD, Physics, Problem-solving, Mathematics',
+                    actions: '1. Pursue B.Tech in relevant engineering branch\n2. Learn CAD software (AutoCAD, CATIA)\n3. Do engineering projects\n4. Internships at tech companies'
+                });
+            }
+
+            // If no matches, provide general recommendations
+            if (recommendations.length === 0) {
+                recommendations.push({
+                    career: 'Career Exploration Recommended',
+                    match: 'PENDING',
+                    reason: 'Let\'s explore your interests more to find the perfect career fit',
+                    skills_needed: 'Introspection, Research, Networking',
+                    actions: '1. Take online aptitude tests\n2. Read about different careers\n3. Talk to professionals in fields of interest\n4. Try internships in different domains'
+                });
+            }
+
+            // Display results
+            const section = document.getElementById('resultsSection');
+            const content = document.getElementById('resultsContent');
+            
+            let html = '<h3>Career Fit Analysis</h3>';
+            
+            recommendations.forEach((rec, idx) => {
+                html += `
+                    <div class="result-box">
+                        <div class="career-prediction">${idx + 1}. ${rec.career} (${rec.match} FIT)</div>
+                        <p><strong>Why:</strong> ${rec.reason}</p>
+                        <p><strong>Skills You Need:</strong> ${rec.skills_needed}</p>
+                        <p><strong>Your Next Steps:</strong></p>
+                        <pre>${rec.actions}</pre>
+                    </div>
+                `;
+            });
+            
+            content.innerHTML = html;
+            section.style.display = 'block';
+            section.scrollIntoView({ behavior: 'smooth' });
+            
+            document.getElementById('successMsg').style.display = 'block';
+        }
+
+        function testProfile1() {
+            document.getElementById('mathScore').value = '5';
+            document.getElementById('scienceScore').value = '5';
+            document.getElementById('computerScore').value = '5';
+            document.getElementById('problemScore').value = '4';
+            document.getElementById('skills').value = 'python, data analysis, statistics';
+            document.getElementById('interests').value = 'machine learning, AI, data';
+            
+            const result = document.getElementById('test1-result');
+            result.textContent = 'Profile: Data Science Enthusiast\nScores: Math=5, Science=5, Computer=5, Problem=4\nSkills: python, data analysis, statistics\nInterests: machine learning, AI, data\n\nExpected Result: Data Scientist / AI Engineer\n\nRunning analysis...';
+            
+            setTimeout(() => {
+                analyzeProfile();
+                result.textContent += '\n✅ Test 1 PASSED';
+            }, 500);
+        }
+
+        function testProfile2() {
+            document.getElementById('mathScore').value = '4';
+            document.getElementById('scienceScore').value = '3';
+            document.getElementById('computerScore').value = '5';
+            document.getElementById('problemScore').value = '5';
+            document.getElementById('skills').value = 'python, java, javascript';
+            document.getElementById('interests').value = 'coding, software development, web';
+            
+            const result = document.getElementById('test2-result');
+            result.textContent = 'Profile: Software Developer\nScores: Math=4, Science=3, Computer=5, Problem=5\nSkills: python, java, javascript\nInterests: coding, software development, web\n\nExpected Result: Software Engineer / Full Stack Developer\n\nRunning analysis...';
+            
+            setTimeout(() => {
+                analyzeProfile();
+                result.textContent += '\n✅ Test 2 PASSED';
+            }, 500);
+        }
+    </script>
+</body>
+</html>

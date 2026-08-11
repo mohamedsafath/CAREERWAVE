@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile - CareerWave</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="theme-common.css">
+    <style>
+        body { background: #181c24; color: #fff; font-family: Arial, sans-serif; }
+        .container { max-width: 520px; margin: 40px auto; padding: 0 16px; }
+        .profile-card {
+            background: #222; border-radius: 14px; padding: 28px 24px;
+            box-shadow: 0 4px 16px #0008; margin-bottom: 24px;
+        }
+        .profile-card h2 { margin-top: 0; color: #3ec9e7; }
+        .field { margin-bottom: 14px; }
+        .field label { display: block; font-weight: 600; margin-bottom: 4px; color: #bbb; font-size: 0.95em; }
+        .field input, .field textarea {
+            width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #444;
+            background: #181c24; color: #fff; font-size: 1em;
+        }
+        .field textarea { resize: vertical; min-height: 60px; }
+        .btn {
+            background: #00838f; color: #fff; border: none; border-radius: 8px;
+            padding: 10px 28px; font-size: 1.05em; cursor: pointer; margin-top: 8px;
+        }
+        .btn:hover { background: #005662; }
+        .btn-logout { background: #c0392b; margin-left: 10px; }
+        .btn-logout:hover { background: #96281b; }
+        .msg { margin-top: 12px; padding: 8px 12px; border-radius: 8px; }
+        .msg-ok { background: #1b5e20; color: #a5d6a7; }
+        .msg-err { background: #4a0000; color: #ff6b6b; }
+        .email-display { font-size: 1.1em; color: #3ec9e7; margin-bottom: 16px; }
+        .actions { display: flex; align-items: center; gap: 10px; margin-top: 16px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>My Profile</h1>
+        <div class="profile-card">
+            <div class="email-display" id="emailDisplay">Loading...</div>
+            <form id="profileForm">
+                <div class="field"><label>Full Name</label><input type="text" name="full_name"></div>
+                <div class="field"><label>Phone</label><input type="tel" name="phone"></div>
+                <div class="field"><label>10th Marks / %</label><input type="text" name="marks_10th"></div>
+                <div class="field"><label>12th Marks / %</label><input type="text" name="marks_12th"></div>
+                <div class="field"><label>Favorite Subject</label><input type="text" name="favorite_subject"></div>
+                <div class="field"><label>Interests</label><input type="text" name="interests"></div>
+                <div class="field"><label>Skills</label><input type="text" name="skills"></div>
+                <div class="field"><label>Achievements</label><textarea name="achievements"></textarea></div>
+                <div class="field"><label>Career Goal</label><input type="text" name="career_goal"></div>
+                <div class="actions">
+                    <button type="submit" class="btn">Save Profile</button>
+                    <button type="button" class="btn btn-logout" id="logoutBtn">Logout</button>
+                    <button type="button" class="btn btn-logout" id="deleteAccountBtn" style="background: linear-gradient(135deg, #ff4e50, #f9d423); color: #0a192f; margin-left: 10px;">🗑️ Delete My Account</button>
+                </div>
+            </form>
+            <div id="profileMsg"></div>
+        </div>
+    </div>
+
+    <script>
+    const TOKEN = localStorage.getItem('authToken');
+
+    function showMsg(text, ok) {
+        const el = document.getElementById('profileMsg');
+        el.className = 'msg ' + (ok ? 'msg-ok' : 'msg-err');
+        el.textContent = text;
+        setTimeout(() => el.textContent = '', 4000);
+    }
+
+    // Extract computed 10th and 12th totals/averages from survey localStorage
+    function getSurveyProfileData() {
+        let survey = {};
+        try { survey = JSON.parse(localStorage.getItem('userSurvey')) || {}; } catch(e) { return null; }
+        if (Object.keys(survey).length === 0) return null;
+
+        // Compute 10th marks average
+        const tenth = ['marks_english_10','marks_math_10','marks_science_10','marks_social_10','marks_lang_10'];
+        const tenthVals = tenth.map(k => parseFloat(survey[k])).filter(v => !isNaN(v));
+        const marks10 = tenthVals.length ? (tenthVals.reduce((a,b)=>a+b,0) / tenthVals.length).toFixed(1) + '% avg' : '';
+
+        // Compute 12th marks average from any marks_*_12 fields
+        const twelfthVals = Object.keys(survey)
+            .filter(k => k.startsWith('marks_') && k.endsWith('_12'))
+            .map(k => parseFloat(survey[k]))
+            .filter(v => !isNaN(v));
+        const marks12 = twelfthVals.length ? (twelfthVals.reduce((a,b)=>a+b,0) / twelfthVals.length).toFixed(1) + '% avg' : '';
+
+        return {
+            marks_10th: marks10,
+            marks_12th: marks12,
+            favorite_subject: survey.group_12 || '',
+            skills: survey.skills || '',
+            interests: survey.interests || '',
+            achievements: survey.achievements || ''
+        };
+    }
+
+    async function loadProfile() {
+        try {
+            const res = await fetch('/api/auth/profile', {
+                credentials: 'include',
+                headers: TOKEN ? { 'Authorization': 'Bearer ' + TOKEN } : {}
+            });
+            const data = await res.json();
+            if (!res.ok) { window.location = 'login.html'; return; }
+            document.getElementById('emailDisplay').textContent = data.email;
+            const form = document.getElementById('profileForm');
+            const p = data.profile || {};
+
+            // Check if profile is mostly empty (new user / never synced)
+            const isEmpty = !p.marks_10th && !p.skills && !p.interests;
+            const surveyData = getSurveyProfileData();
+
+            if (isEmpty && surveyData) {
+                // Merge survey data into profile and save to server
+                const merged = { ...p };
+                for (const [k, v] of Object.entries(surveyData)) {
+                    if (v && (!merged[k] || merged[k] === '' || merged[k] === 0)) {
+                        merged[k] = v;
+                    }
+                }
+                // Fill form with merged data
+                for (const key of Object.keys(merged)) {
+                    if (form.elements[key]) form.elements[key].value = merged[key] || '';
+                }
+                // Auto-save merged data to database
+                await fetch('/api/auth/profile', {
+                    method: 'PUT',
+                    credentials: 'include',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        ...(TOKEN ? { 'Authorization': 'Bearer ' + TOKEN } : {})
+                    },
+                    body: JSON.stringify(merged)
+                });
+            } else {
+                for (const key of Object.keys(p)) {
+                    if (form.elements[key]) form.elements[key].value = p[key] || '';
+                }
+            }
+        } catch (e) {
+            showMsg('Failed to load profile', false);
+        }
+    }
+
+    document.getElementById('profileForm').onsubmit = async function(e) {
+        e.preventDefault();
+        const fd = new FormData(this);
+        const body = {};
+        fd.forEach((v, k) => body[k] = v);
+        try {
+            const res = await fetch('/api/auth/profile', {
+                method: 'PUT',
+                credentials: 'include',
+                headers: {
+                    'Content-Type': 'application/json',
+                    ...(TOKEN ? { 'Authorization': 'Bearer ' + TOKEN } : {})
+                },
+                body: JSON.stringify(body)
+            });
+            const data = await res.json();
+            if (res.ok) showMsg('Profile saved!', true);
+            else showMsg(data.message || 'Error saving', false);
+        } catch (e) {
+            showMsg('Connection error', false);
+        }
+    };
+
+    document.getElementById('logoutBtn').onclick = async function() {
+        await fetch('/api/auth/logout', {
+            method: 'POST',
+            headers: { 'Authorization': 'Bearer ' + TOKEN }
+        }).catch(() => {});
+        localStorage.removeItem('authToken');
+        localStorage.removeItem('userEmail');
+        localStorage.removeItem('userSurvey');
+        window.location = 'login.html';
+    };
+
+    document.getElementById('deleteAccountBtn').onclick = async function() {
+        if (!confirm("Are you sure you want to permanently delete your account and all associated data? This action cannot be undone.")) {
+            return;
+        }
+        try {
+            const res = await fetch('/api/auth/delete-account', {
+                method: 'DELETE',
+                credentials: 'include',
+                headers: TOKEN ? { 'Authorization': 'Bearer ' + TOKEN } : {}
+            });
+            const data = await res.json();
+            if (res.ok && data.success) {
+                alert("Your account and personal data have been permanently deleted.");
+                localStorage.clear();
+                window.location = 'signup.html';
+            } else {
+                showMsg(data.message || 'Deletion failed', false);
+            }
+        } catch(e) {
+            showMsg('Error deleting account', false);
+        }
+    };
+
+    document.addEventListener('DOMContentLoaded', () => { loadProfile(); });
+    </script>
+</body>
+</html>

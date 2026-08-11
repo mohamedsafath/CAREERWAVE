@@ -1,0 +1,45 @@
+{
+  "career_model": {
+    "active_version": "v1",
+    "versions": {
+      "v1": {
+        "path": "models/career_model/v1/career_model.pkl",
+        "training_date": "2026-03-15",
+        "training_data_size": 10000,
+        "accuracy": 0.92,
+        "active": true
+      },
+      "v2": {
+        "path": "models/career_model/v2/career_model.pkl",
+        "training_date": "2026-08-11",
+        "training_data_size": 10500,
+        "accuracy": 0.935,
+        "active": false
+      }
+    }
+  },
+  "xgb_cwi_pipeline": {
+    "active_version": "v1",
+    "versions": {
+      "v1": {
+        "path": "models/xgb_cwi/v1/xgb_cwi_pipeline.pkl",
+        "training_date": "2026-03-15",
+        "training_data_size": 30000,
+        "accuracy": 0.89,
+        "active": true
+      }
+    }
+  },
+  "rf_cwi_pipeline": {
+    "active_version": "v1",
+    "versions": {
+      "v1": {
+        "path": "models/rf_cwi/v1/rf_cwi_pipeline.pkl",
+        "training_date": "2026-03-15",
+        "training_data_size": 30000,
+        "accuracy": 0.88,
+        "active": true
+      }
+    }
+  }
+}

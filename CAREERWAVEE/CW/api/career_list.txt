@@ -1,0 +1,23 @@
+Teacher
+Doctor
+Engineer
+Journalist
+Designer
+Accountant
+Business
+Social Worker
+Artist
+Media
+Graphic Designer
+Lawyer
+Pharmacist
+Civil Servant
+Admin
+Farmer
+Sports Coach
+IT Professional
+Nurse
+Chef
+Software Engineer
+Data Scientist
+Marketing Manager

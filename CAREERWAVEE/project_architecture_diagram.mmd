@@ -1,0 +1,17 @@
+graph TD
+    A[Student (Web Interface)] -->|Chat/Profile Data| B[Flask API Layer]
+    B -->|Request| C[Business Logic & Services]
+    C -->|ML Model| D[Career Prediction]
+    C -->|Groq AI| E[AI Recommendations]
+    C -->|Data Access| F[CSV/Database]
+    D -->|Results| G[Frontend Display]
+    E -->|Recommendations| G
+    G -->|Export| H[PDF Report]
+    style A fill:#e3f2fd,stroke:#2196f3,stroke-width:2px
+    style B fill:#fffde7,stroke:#fbc02d,stroke-width:2px
+    style C fill:#e8f5e9,stroke:#43a047,stroke-width:2px
+    style D fill:#fce4ec,stroke:#d81b60,stroke-width:2px
+    style E fill:#ede7f6,stroke:#5e35b1,stroke-width:2px
+    style F fill:#f3e5f5,stroke:#8e24aa,stroke-width:2px
+    style G fill:#f1f8e9,stroke:#689f38,stroke-width:2px
+    style H fill:#e0f7fa,stroke:#00838f,stroke-width:2px

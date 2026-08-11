@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>PDF Download Test</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        body { font-family: Arial; padding: 20px; }
+        .test-content { padding: 20px; background: #f5f5f5; margin: 20px 0; }
+        #resultsContent { background: #fff; padding: 20px; margin: 20px 0; border: 1px solid #ddd; }
+        button { padding: 10px 20px; background: #667eea; color: white; border: none; cursor: pointer; border-radius: 4px; }
+        button:hover { background: #5568d3; }
+    </style>
+</head>
+<body>
+    <h1>PDF Download Function Test</h1>
+    
+    <button onclick="testPDFDownload()">Test PDF Download</button>
+    
+    <div id="resultsContent">
+        <h2>Your Career Fit Report for Engineer</h2>
+        
+        <div class="test-content">
+            <p><strong>Career Fit Score:</strong> 77%</p>
+            <p><strong>Fit Label:</strong> Strong Fit</p>
+            <p><strong>Career:</strong> Engineer</p>
+        </div>
+        
+        <div class="test-content">
+            <h3>Summary</h3>
+            <p>You have a Strong Fit (77%) for this career. Your strongest area is Personality Fit (85/100). Focus on improving Cognitive Fit for better alignment. Confidence in this assessment: medium.</p>
+        </div>
+        
+        <div class="test-content">
+            <h3>Confidence Level: Medium</h3>
+            <div style="background: #e8f5e9; height: 20px; border-radius: 4px; width: 79%; border: 1px solid #4caf50;"></div>
+            <p>Moderate confidence, more data would improve accuracy</p>
+        </div>
+        
+        <div class="test-content">
+            <h3>Your Dimensional Scores</h3>
+            <p><strong>Academic Fit:</strong> 92/100 - Strong</p>
+            <p><strong>Behavioral Fit:</strong> 75/100 - Good</p>
+            <p><strong>Personality Fit:</strong> 85/100 - Strong</p>
+            <p><strong>Contextual Fit:</strong> 70/100 - Good</p>
+            <p><strong>Skill Fit:</strong> 50/100 - Needs Improvement</p>
+            <p><strong>Interest Fit:</strong> 50/100 - Needs Improvement</p>
+            <p><strong>Cognitive Fit:</strong> 50/100 - Needs Improvement</p>
+        </div>
+        
+        <div class="test-content">
+            <h3>Your Growth Potential</h3>
+            <p><strong>Current Fit:</strong> 77%</p>
+            <p><strong>Potential Fit (with Growth):</strong> 100%</p>
+            <p><strong>Timeframe:</strong> 6-12 months</p>
+            <p><strong>Growth Path 1:</strong> Technical Skills - Complete online courses - 3-6 months - +15 points</p>
+            <p><strong>Growth Path 2:</strong> Domain Knowledge - Take certification courses - 6-12 months - +10 points</p>
+        </div>
+    </div>
+    
+    <script>
+        function testPDFDownload() {
+            console.log('Test PDF Download started');
+            
+            const resultsDiv = document.getElementById('resultsContent');
+            
+            if (!resultsDiv || !resultsDiv.innerHTML.trim()) {
+                alert('No content found');
+                return;
+            }
+            
+            console.log('Content found, length:', resultsDiv.innerHTML.length);
+            console.log('html2pdf available:', typeof html2pdf !== 'undefined');
+            
+            const studentName = 'Test Student';
+            const timestamp = new Date().toLocaleDateString();
+            
+            // Create temp container
+            const tempContainer = document.createElement('div');
+            tempContainer.style.position = 'absolute';
+            tempContainer.style.left = '0';
+            tempContainer.style.top = '-10000px';
+            tempContainer.style.width = '900px';
+            tempContainer.style.padding = '40px';
+            tempContainer.style.backgroundColor = '#ffffff';
+            tempContainer.style.color = '#000000';
+            tempContainer.style.fontFamily = 'Arial, sans-serif';
+            
+            // Get results
+            let resultsHTML = resultsDiv.innerHTML;
+            resultsHTML = resultsHTML.replace(/<button[^>]*>[\s\S]*?<\/button>/gi, '');
+            
+            // Simple color fix
+            resultsHTML = resultsHTML
+                .replace(/color:\s*#c9d3ff/gi, 'color: #000')
+                .replace(/color:\s*#fff/gi, 'color: #000')
+                .replace(/background[^:]*:\s*rgba\(255,\s*255,\s*255,\s*[\d\.]+\)/gi, 'background: #f5f5f5');
+            
+            // Build HTML
+            let finalHTML = `
+            <html>
+            <head>
+                <meta charset="UTF-8">
+                <style>
+                    * { margin: 0; padding: 0; box-sizing: border-box; }
+                    body { color: #000; background: #fff; font-family: Arial, sans-serif; font-size: 14px; }
+                    h1, h2, h3 { color: #333; }
+                    .header { text-align: center; margin-bottom: 30px; padding-bottom: 20px; border-bottom: 3px solid #667eea; }
+                    .student-info { background: #f5f5f5; padding: 20px; margin-bottom: 30px; border-left: 4px solid #667eea; }
+                </style>
+            </head>
+            <body>
+                <div class="header">
+                    <h1 style="color: #667eea; margin-bottom: 10px;">Career Fit Score Report</h1>
+                    <p style="color: #666; margin: 5px 0; font-size: 13px;">Multi-Dimensional Career Assessment</p>
+                    <p style="color: #999; margin: 5px 0; font-size: 12px;">Generated on ${timestamp}</p>
+                </div>
+                
+                <div class="student-info">
+                    <h3 style="margin-bottom: 15px; color: #333;">Student Information</h3>
+                    <p><strong>Name:</strong> ${studentName}</p>
+                    <p><strong>Assessment Date:</strong> ${timestamp}</p>
+                </div>
+                
+                <div style="padding: 0 10px;">
+                    ${resultsHTML}
+                </div>
+            </body>
+            </html>
+            `;
+            
+            tempContainer.innerHTML = finalHTML;
+            document.body.appendChild(tempContainer);
+            
+            console.log('Starting html2pdf...');
+            
+            try {
+                const opt = {
+                    margin: 10,
+                    filename: `Test_Report_${studentName.replace(/\s+/g, '_')}_${new Date().toISOString().split('T')[0]}.pdf`,
+                    image: { type: 'jpeg', quality: 0.98 },
+                    html2canvas: { scale: 2, backgroundColor: '#ffffff' },
+                    jsPDF: { orientation: 'portrait', unit: 'mm', format: 'a4' }
+                };
+                
+                html2pdf().set(opt).from(tempContainer).save().then(() => {
+                    console.log('PDF saved');
+                    document.body.removeChild(tempContainer);
+                    alert('PDF downloaded successfully!');
+                }).catch(err => {
+                    console.error('html2pdf error:', err);
+                    document.body.removeChild(tempContainer);
+                    alert('Error: ' + err.message);
+                });
+            } catch (error) {
+                console.error('Exception:', error);
+                alert('Exception: ' + error.message);
+            }
+        }
+    </script>
+</body>
+</html>

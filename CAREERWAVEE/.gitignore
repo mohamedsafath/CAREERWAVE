@@ -1,0 +1,70 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Environment variables – NEVER commit
+.env
+.env.*
+
+# Database – contains user data
+CW/api/careerwave.db
+*.db
+*.sqlite
+*.sqlite3
+
+# ML models – large binary files
+*.pkl
+*.joblib
+*.h5
+*.pt
+*.pth
+
+# Datasets and Large Data Files
+*.csv
+*.xlsx
+*.xls
+*.tsv
+data/
+datasets/
+raw_data/
+
+# Presentations and Documents
+*.ppt
+*.pptx
+*.key
+*.doc
+*.docx
+
+# Compressed Archives
+*.zip
+*.tar
+*.gz
+*.7z
+
+# Logs and Audit Artifacts
+*.log
+*.json.log
+error_log.txt
+search_results.json
+audit_output.txt
+full_audit_report.json
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/

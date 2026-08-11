@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Academic Survey</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="theme-common.css">
+    <style>
+        .survey-page .navbar {
+            padding: 14px 18px;
+            justify-content: space-between;
+        }
+        .survey-page .navbar-logo {
+            text-decoration: none;
+        }
+        .survey-page .navbar-links {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 18px;
+        }
+        .survey-page .navbar-links a {
+            margin-left: 0;
+        }
+        #profile_icon_container {
+            margin-left: 14px;
+            position: relative;
+        }
+        #profile_icon {
+            width: 40px !important;
+            height: 40px !important;
+            border-radius: 50%;
+            cursor: pointer;
+            background: #444;
+            border: 2px solid #888;
+            object-fit: cover;
+        }
+        .survey-form { max-width: 480px; margin: 40px auto; background: #232946; color: #fff; border-radius: 16px; box-shadow: 0 2px 16px #0002; padding: 32px 28px; }
+        .survey-form label { display: block; margin-top: 18px; font-weight: 600; }
+        .survey-form input, .survey-form select, .survey-form textarea { width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid #444; background: #181c2f; color: #fff; font-size: 1em; margin-top: 6px; }
+        .survey-form button { margin-top: 24px; width: 100%; }
+        @media (max-width: 880px) {
+            .survey-page .navbar { flex-wrap: wrap; gap: 10px; }
+        }
+        @media (max-width: 560px) {
+            .survey-page .navbar-links { gap: 10px; }
+        }
+    </style>
+    <link rel="stylesheet" href="theme-common.css?v=20260314fix1">
+</head>
+<body class="survey-page">
+    <div class="navbar">
+        <a href="index.html" class="navbar-logo">CW CareerWave</a>
+        <div class="navbar-links">
+            <a href="index.html">Home</a>
+            <a href="recommend.html">Recommend</a>
+            <a href="fit_score.html">Career Fit Score</a>
+            <a href="counselor.html">AI Counselor</a>
+            <a href="profile.html">Profile</a>
+        </div>
+        <div id="profile_icon_container">
+            <img id="profile_icon" src="https://cdn-icons-png.flaticon.com/512/149/149071.png" alt="Profile" />
+            <div id="profile_dropdown">
+                <div style="text-align:center;margin-bottom:12px;">
+                    <img src="https://cdn-icons-png.flaticon.com/512/149/149071.png" alt="" style="width:52px;height:52px;border-radius:50%;border:2px solid #6a5af9;margin-bottom:6px;">
+                    <div id="dropdown_name" style="font-weight:700;font-size:1.05rem;color:#fff;"></div>
+                    <div id="dropdown_email" style="font-size:0.88rem;color:#9ca3af;margin-top:2px;"></div>
+                </div>
+                <div style="height:1px;background:rgba(130,170,245,0.18);margin:10px 0;"></div>
+                <div class="profile-actions">
+                    <button id="viewProfileBtn">View Profile Details</button>
+                    <button id="logoutBtn">Logout</button>
+                    <button id="closeProfileBtn" class="close-profile-btn">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <form class="survey-form" id="userSurveyForm">
+        <h2 id="formTitle">User Academic & Skills Survey</h2>
+        <label>10th Grade - English Marks <input type="number" name="marks_english_10" min="0" max="100" required></label>
+        <label>10th Grade - Math Marks <input type="number" name="marks_math_10" min="0" max="100" required></label>
+        <label>10th Grade - Science Marks <input type="number" name="marks_science_10" min="0" max="100" required></label>
+        <label>10th Grade - Social Science Marks <input type="number" name="marks_social_10" min="0" max="100" required></label>
+        <label>10th Grade - Language Marks <input type="number" name="marks_lang_10" min="0" max="100" required></label>
+        <label>12th Group
+            <select name="group_12" id="group_12" required onchange="updateSubjects()">
+                <option value="">Select Group</option>
+                <option value="Science">Science (Maths/Biology)</option>
+                <option value="Commerce">Commerce</option>
+                <option value="Arts">Arts</option>
+                <option value="Vocational">Vocational</option>
+                <option value="Computer Science">Computer Science</option>
+            </select>
+        </label>
+        <div id="subjects_section"></div>
+        <label>Skills <input type="text" name="skills" placeholder="e.g. Python, Drawing, Excel" required></label>
+        <label>Interests <input type="text" name="interests" placeholder="e.g. AI, Art, Finance" required></label>
+        <label>Achievements <textarea name="achievements" rows="2" placeholder="e.g. Olympiad, Hackathon"></textarea></label>
+        <button type="submit" class="btn">Save & Continue</button>
+    </form>
+    <script>
+        const profileIcon = document.getElementById('profile_icon');
+        const profileDropdown = document.getElementById('profile_dropdown');
+        const closeProfileBtn = document.getElementById('closeProfileBtn');
+        const viewProfileBtn = document.getElementById('viewProfileBtn');
+
+        if (profileIcon && profileDropdown) {
+            profileIcon.onclick = async function (e) {
+                e.stopPropagation();
+                document.getElementById('dropdown_email').textContent = localStorage.getItem('userEmail') || '';
+                document.getElementById('dropdown_name').textContent = '';
+                profileDropdown.style.display = 'block';
+                const TOKEN = localStorage.getItem('authToken');
+                if (TOKEN) {
+                    try {
+                        const res = await fetch('/api/auth/me', { headers: { 'Authorization': 'Bearer ' + TOKEN } });
+                        const data = await res.json();
+                        if (data.success) {
+                            document.getElementById('dropdown_email').textContent = data.email;
+                            document.getElementById('dropdown_name').textContent = (data.profile && data.profile.full_name) || data.email;
+                        }
+                    } catch(e) {}
+                } else {
+                    document.getElementById('dropdown_name').textContent = localStorage.getItem('userEmail') || 'Guest';
+                }
+            };
+            document.addEventListener('click', function (e) {
+                if (profileDropdown.style.display === 'block' && !profileDropdown.contains(e.target) && e.target !== profileIcon) {
+                    profileDropdown.style.display = 'none';
+                }
+            });
+        }
+
+        if (closeProfileBtn && profileDropdown) {
+            closeProfileBtn.onclick = function (e) {
+                e.stopPropagation();
+                profileDropdown.style.display = 'none';
+            };
+        }
+
+        if (viewProfileBtn) {
+            viewProfileBtn.onclick = function () {
+                window.location.href = 'profile.html';
+            };
+        }
+
+        // Dynamic subject fields for 12th group
+        function updateSubjects() {
+            const group = document.getElementById('group_12').value;
+            const section = document.getElementById('subjects_section');
+            let html = '';
+            if (group === 'Science') {
+                html += `<label>Physics Marks <input type="number" name="marks_physics_12" min="0" max="100" required></label>`;
+                html += `<label>Chemistry Marks <input type="number" name="marks_chemistry_12" min="0" max="100" required></label>`;
+                html += `<label>Maths/Biology Marks <input type="number" name="marks_mathbio_12" min="0" max="100" required></label>`;
+                html += `<label>English Marks <input type="number" name="marks_english_12" min="0" max="100" required></label>`;
+                html += `<label>Elective/Other Subject Marks <input type="number" name="marks_elective_12" min="0" max="100"></label>`;
+            } else if (group === 'Commerce') {
+                html += `<label>Accountancy Marks <input type="number" name="marks_accountancy_12" min="0" max="100" required></label>`;
+                html += `<label>Business Studies Marks <input type="number" name="marks_business_12" min="0" max="100" required></label>`;
+                html += `<label>Economics Marks <input type="number" name="marks_economics_12" min="0" max="100" required></label>`;
+                html += `<label>English Marks <input type="number" name="marks_english_12" min="0" max="100" required></label>`;
+                html += `<label>Elective/Other Subject Marks <input type="number" name="marks_elective_12" min="0" max="100"></label>`;
+            } else if (group === 'Arts') {
+                html += `<label>History Marks <input type="number" name="marks_history_12" min="0" max="100" required></label>`;
+                html += `<label>Political Science Marks <input type="number" name="marks_political_12" min="0" max="100" required></label>`;
+                html += `<label>Geography Marks <input type="number" name="marks_geography_12" min="0" max="100" required></label>`;
+                html += `<label>English Marks <input type="number" name="marks_english_12" min="0" max="100" required></label>`;
+                html += `<label>Elective/Other Subject Marks <input type="number" name="marks_elective_12" min="0" max="100"></label>`;
+            } else if (group === 'Vocational') {
+                html += `<label>Vocational Subject 1 Marks <input type="number" name="marks_voc1_12" min="0" max="100" required></label>`;
+                html += `<label>Vocational Subject 2 Marks <input type="number" name="marks_voc2_12" min="0" max="100" required></label>`;
+                html += `<label>Vocational Subject 3 Marks <input type="number" name="marks_voc3_12" min="0" max="100" required></label>`;
+                html += `<label>English Marks <input type="number" name="marks_english_12" min="0" max="100" required></label>`;
+            } else if (group === 'Computer Science') {
+                html += `<label>Computer Science Marks <input type="number" name="marks_cs_12" min="0" max="100" required></label>`;
+                html += `<label>Maths Marks <input type="number" name="marks_math_12" min="0" max="100" required></label>`;
+                html += `<label>Physics Marks <input type="number" name="marks_physics_12" min="0" max="100" required></label>`;
+                html += `<label>Chemistry Marks <input type="number" name="marks_chemistry_12" min="0" max="100" required></label>`;
+                html += `<label>English Marks <input type="number" name="marks_english_12" min="0" max="100" required></label>`;
+            }
+            section.innerHTML = html;
+        }
+        // Ensure correct fields on reload if value is set
+        window.onload = function() {
+            // Check if this is edit mode
+            const params = new URLSearchParams(window.location.search);
+            const isEditMode = params.get('mode') === 'edit';
+            
+            if (isEditMode) {
+                document.getElementById('formTitle').textContent = 'Update Your Information';
+                // Pre-fill form with saved data
+                const savedSurvey = JSON.parse(localStorage.getItem('userSurvey') || '{}');
+                
+                // Fill in all text/number inputs
+                Array.from(document.querySelectorAll('input[type="text"], input[type="number"]')).forEach(input => {
+                    if (savedSurvey[input.name]) {
+                        input.value = savedSurvey[input.name];
+                    }
+                });
+                
+                // Fill in select
+                const groupSelect = document.getElementById('group_12');
+                if (savedSurvey['group_12']) {
+                    groupSelect.value = savedSurvey['group_12'];
+                    updateSubjects(); // Reload subject fields after setting group
+                    
+                    // Re-fill the dynamic subject fields
+                    setTimeout(() => {
+                        Array.from(document.querySelectorAll('input[type="number"]')).forEach(input => {
+                            if (savedSurvey[input.name]) {
+                                input.value = savedSurvey[input.name];
+                            }
+                        });
+                    }, 100);
+                }
+                
+                // Fill in textarea
+                const textarea = document.querySelector('textarea[name="achievements"]');
+                if (textarea && savedSurvey['achievements']) {
+                    textarea.value = savedSurvey['achievements'];
+                }
+            }
+            
+            updateSubjects();
+        };
+        document.getElementById('userSurveyForm').onsubmit = function(e) {
+            e.preventDefault();
+            const form = e.target;
+            const data = {};
+            Array.from(form.elements).forEach(el => {
+                if (el.name) data[el.name] = el.value;
+            });
+            localStorage.setItem('userSurvey', JSON.stringify(data));
+            alert('Changes saved!');
+            window.location = 'index.html';
+        };
+    </script>
+    <script src="script.js"></script>
+</body>
+</html>

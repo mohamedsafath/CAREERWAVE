@@ -1,0 +1,2 @@
+-r CAREERWAVEE/CW/requirements.txt
+gunicorn

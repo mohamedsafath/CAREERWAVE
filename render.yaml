@@ -1,0 +1,14 @@
+services:
+  - type: web_service
+    name: careerwave-api
+    env: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn --bind 0.0.0.0:$PORT CW.api.app:app
+    envVars:
+      - key: PORT
+        value: 10000
+        fromDatabase: false
+      # Add secret env vars on Render dashboard, not here
+      # - key: GROQ_API_KEY
+      #   sync: false

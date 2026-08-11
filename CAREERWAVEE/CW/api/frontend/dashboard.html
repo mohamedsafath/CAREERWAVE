@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CWI Dashboard</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="theme-common.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="dashboard.js"></script>
+  <style>
+    .dashboard-page .navbar {
+      padding: 14px 18px;
+      justify-content: space-between;
+    }
+
+    .dashboard-page .navbar-logo {
+      text-decoration: none;
+      color: #69a6ff;
+      font-size: 26px;
+      font-weight: 700;
+    }
+
+    .dashboard-page .navbar-links {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 18px;
+    }
+
+    .dashboard-page .navbar-links a {
+      margin-left: 0;
+    }
+
+    #profile_icon_container {
+      margin-left: 14px;
+      position: relative;
+    }
+
+    #profile_icon {
+      width: 40px !important;
+      height: 40px !important;
+      border-radius: 50%;
+      cursor: pointer;
+      background: #444;
+      border: 2px solid #888;
+      object-fit: cover;
+    }
+
+    .dashboard-container { max-width: 1100px; margin: 40px auto; background: #181c24; border-radius: 16px; padding: 32px; box-shadow: 0 0 24px #222; }
+    .dashboard-title { font-size: 2em; font-weight: bold; margin-bottom: 24px; color: #fff; }
+    .dashboard-flex-row {
+      display: flex;
+      gap: 32px;
+      margin-bottom: 32px;
+    }
+    .chart-block {
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+      padding: 24px 18px 18px 18px;
+      margin-bottom: 0;
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .feature-bar-container {
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+      padding: 24px 18px 18px 18px;
+      margin-top: 32px;
+      margin-bottom: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    canvas {
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: none;
+    }
+    @media (max-width: 900px) {
+      .dashboard-flex-row { flex-direction: column; gap: 24px; }
+      .dashboard-page .navbar { flex-wrap: wrap; gap: 10px; }
+    }
+
+    @media (max-width: 560px) {
+      .dashboard-page .navbar-links { gap: 10px; }
+    }
+  </style>
+    <link rel="stylesheet" href="theme-common.css?v=20260314fix1">
+</head>
+<body class="dashboard-page">
+  <div class="navbar">
+    <a href="index.html" class="navbar-logo">CW CareerWave</a>
+    <div class="navbar-links">
+      <a href="index.html">Home</a>
+      <a href="recommend.html">Recommend</a>
+      <a href="fit_score.html">Career Fit Score</a>
+      <a href="counselor.html">AI Counselor</a>
+      <a href="profile.html">Profile</a>
+    </div>
+    <div id="profile_icon_container">
+      <img id="profile_icon" src="https://cdn-icons-png.flaticon.com/512/149/149071.png" alt="Profile" />
+      <div id="profile_dropdown">
+        <div class="profile-field">
+          <label class="profile-label">Email</label>
+          <input id="profile_email" type="email" value="user@email.com" class="profile-input" readonly title="Your email address" placeholder="Email address" />
+        </div>
+        <div class="profile-field">
+          <label class="profile-label">Password</label>
+          <input id="profile_password" type="password" value="password123" class="profile-input" readonly title="Your password" placeholder="Password" />
+        </div>
+        <button id="viewProfileBtn" class="btn">View Profile Details</button>
+        <button id="logoutBtn">Logout</button>
+        <button id="closeProfileBtn" class="close-profile-btn">Close</button>
+      </div>
+    </div>
+  </div>
+  <div class="dashboard-container">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+      <div class="dashboard-title" style="margin-bottom: 0;">CWI Score Dashboard</div>
+      <button id="refreshBtn" onclick="renderDashboard(true)" style="padding: 10px 18px; border-radius: 8px; border: none; background: linear-gradient(135deg, #69a6ff, #2BE4DC); color: #0a192f; font-weight: bold; cursor: pointer; transition: transform 0.2s;">🔄 Refresh Now</button>
+    </div>
+    <div class="dashboard-flex-row">
+      <div class="chart-block flex-1">
+        <h3>Career Distribution</h3>
+        <canvas id="careerPie" width="400" height="200"></canvas>
+      </div>
+      <div class="chart-block flex-1">
+        <h3>Average CWI per Career</h3>
+        <canvas id="cwiLine" width="400" height="200"></canvas>
+      </div>
+    </div>
+    <div class="chart-block feature-bar-container">
+      <h3>Feature Averages</h3>
+      <canvas id="featureBar" width="800" height="200"></canvas>
+    </div>
+  </div>
+  <script>
+    const profileIcon = document.getElementById('profile_icon');
+    const profileDropdown = document.getElementById('profile_dropdown');
+    const closeProfileBtn = document.getElementById('closeProfileBtn');
+    const viewProfileBtn = document.getElementById('viewProfileBtn');
+
+    if (profileIcon && profileDropdown) {
+      profileIcon.onclick = function (e) {
+        e.stopPropagation();
+        const email = localStorage.getItem('userEmail') || 'user@email.com';
+        const password = localStorage.getItem('userPassword') || 'password123';
+        document.getElementById('profile_email').value = email;
+        document.getElementById('profile_password').value = password;
+        profileDropdown.style.display = 'block';
+      };
+      document.addEventListener('click', function (e) {
+        if (profileDropdown.style.display === 'block' && !profileDropdown.contains(e.target) && e.target !== profileIcon) {
+          profileDropdown.style.display = 'none';
+        }
+      });
+    }
+
+    if (closeProfileBtn && profileDropdown) {
+      closeProfileBtn.onclick = function (e) {
+        e.stopPropagation();
+        profileDropdown.style.display = 'none';
+      };
+    }
+
+    if (viewProfileBtn) {
+      viewProfileBtn.onclick = function () {
+        window.location.href = 'profile.html';
+      };
+    }
+  </script>
+  <script src="script.js"></script>
+</body>
+</html>

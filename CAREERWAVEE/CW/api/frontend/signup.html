@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up - CareerWave</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="theme-common.css">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background: #0f1117;
+            color: #fff;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .wrapper { width: 100%; max-width: 440px; padding: 20px; }
+        .page-title {
+            text-align: center;
+            font-size: 1.8em;
+            font-weight: 700;
+            margin-bottom: 28px;
+            background: linear-gradient(135deg, #3ec9e7, #00838f);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .card {
+            background: linear-gradient(145deg, #1a1e2e, #15181f);
+            border: 1px solid #2a2f3f;
+            border-radius: 16px;
+            padding: 36px 32px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+        }
+        .field { margin-bottom: 20px; }
+        .field label {
+            display: block;
+            font-size: 0.88em;
+            font-weight: 600;
+            color: #9ca3af;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .field input {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: 10px;
+            border: 1px solid #2a2f3f;
+            background: #0f1117;
+            color: #fff;
+            font-size: 1em;
+            transition: border-color 0.2s;
+            outline: none;
+        }
+        .field input:focus {
+            border-color: #00838f;
+            box-shadow: 0 0 0 3px rgba(0,131,143,0.15);
+        }
+        .field input::placeholder { color: #555; }
+        .btn {
+            width: 100%;
+            padding: 13px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.05em;
+            font-weight: 600;
+            cursor: pointer;
+            background: linear-gradient(135deg, #00838f, #006064);
+            color: #fff;
+            transition: all 0.2s;
+        }
+        .btn:hover { background: linear-gradient(135deg, #00acc1, #00838f); transform: translateY(-1px); }
+        .btn:active { transform: translateY(0); }
+        .link-row {
+            text-align: center;
+            margin-top: 20px;
+        }
+        .link-row a {
+            color: #3ec9e7;
+            text-decoration: none;
+            font-size: 0.95em;
+        }
+        .link-row a:hover { text-decoration: underline; }
+        .msg { margin-top: 14px; padding: 10px 14px; border-radius: 10px; font-size: 0.92em; text-align: center; display: block; width: 100%; box-sizing: border-box; }
+        .msg-err { background: rgba(183,28,28,0.2); color: #ff6b6b; border: 1px solid #c62828; }
+        .pw-wrap { position: relative; }
+        .pw-wrap input { padding-right: 44px; }
+        .eye-btn { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; color: #666; font-size: 1.1rem; padding: 4px; line-height: 1; }
+        .eye-btn:hover { color: #00838f; }
+    </style>
+</head>
+<body>
+<script>
+  // If already logged in, skip to home
+  fetch('/api/auth/me', { credentials: 'include' }).then(function(res) {
+    if (res.ok) window.location.replace('index.html');
+  });
+</script>
+    <div class="wrapper">
+        <div class="page-title">Create Account</div>
+        <form id="signupForm" class="card">
+            <div class="field">
+                <label>Full Name</label>
+                <input type="text" name="full_name" required placeholder="Your full name">
+            </div>
+            <div class="field">
+                <label>Email Address</label>
+                <input type="email" name="email" required placeholder="you@example.com">
+            </div>
+            <div class="field">
+                <label>Password</label>
+                <div class="pw-wrap">
+                    <input type="password" name="password" id="signupPw" required placeholder="Min 8 chars, uppercase, number &amp; special char">
+                    <button type="button" class="eye-btn" onclick="togglePw('signupPw',this)" title="Show/hide password">&#128065;</button>
+                </div>
+            </div>
+            <button type="submit" class="btn">Sign Up</button>
+            <div id="signupError"></div>
+        </form>
+        <div class="link-row">
+            Already have an account? <a href="login.html">Login</a>
+        </div>
+    </div>
+    <script>
+        function togglePw(id, btn) {
+            const inp = document.getElementById(id);
+            if (inp.type === 'password') { inp.type = 'text'; btn.innerHTML = '&#128584;'; }
+            else { inp.type = 'password'; btn.innerHTML = '&#128065;'; }
+        }
+        document.getElementById('signupForm').onsubmit = async function(e) {
+            e.preventDefault();
+            const full_name = e.target.full_name.value;
+            const email = e.target.email.value;
+            const password = e.target.password.value;
+            const errorDiv = document.getElementById('signupError');
+            errorDiv.innerHTML = '';
+            if (password.length < 8) {
+                errorDiv.className = 'msg msg-err';
+                errorDiv.textContent = 'Password must be at least 8 characters with uppercase, number and special character';
+                return;
+            }
+            try {
+                const response = await fetch('/api/auth/signup', {
+                    method: 'POST',
+                    credentials: 'include',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password, full_name })
+                });
+                const data = await response.json();
+                if (response.ok) {
+                    localStorage.setItem('userEmail', data.email);
+                    localStorage.removeItem('authToken');
+                    localStorage.removeItem('userSurvey');
+                    sessionStorage.removeItem('cw-tour-shown');
+                    window.location = 'profile.html';
+                } else {
+                    errorDiv.className = 'msg msg-err';
+                    errorDiv.textContent = data.message;
+                }
+            } catch (error) {
+                errorDiv.className = 'msg msg-err';
+                errorDiv.textContent = 'Connection error: ' + error.message;
+            }
+        };
+    </script>
+</body>
+</html>
