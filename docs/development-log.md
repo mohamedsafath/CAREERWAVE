@@ -45,3 +45,13 @@ Chronological record of verified engineering milestones, environment checks, and
   - `rf_cwi_pipeline.pkl` is missing in both the repo and `CAREERWAVE.zip` (`models/rf_cwi/v1/` is empty).
   - Discovered historical datasets (`cwi_dataset_30000.xlsx`, `recommendation_dataset_10000.csv`) and 19 training scripts in `CAREERWAVE.zip` inside `CAREERWAVE/.git` branch `full-dataset-backup` (`9ed18f5`).
 - Published `docs/ML_ARCHITECTURE_AUDIT.md`, `docs/MODEL_FEATURE_CONTRACTS.md`, and `docs/ML_RECOVERY_PLAN.md`.
+
+## 2026-12-28 — Phase 2, Task 2: Historical Dataset Recovery, Provenance & Quality Audit
+- Extracted 3 historical datasets and 29 historical scripts/logs from `CAREERWAVE.zip` (`full-dataset-backup` commit `9ed18f529ad51ac816ab7ff1e56f7a6a60cdc40a`) into gitignored `data/recovered/`.
+- Created `scripts/audit_datasets.py` and `CAREERWAVEE/tests/test_audit_datasets.py` (3 new unit tests).
+- **Verified Findings:**
+  - `cwi_dataset_30000.xlsx`: 30,000 × 15, 0 nulls/duplicates, synthetic uniform inputs with formula-derived `cwi` target, no `MEDICAL` category.
+  - `recommendation_dataset_10000.csv`: actually **20,000** × 8, **18,934 exact duplicates (94.67%)**, and direct target leakage in `score` (`regenerate_rec_dataset.py`).
+  - `recommendation_dataset_10000_backup.csv`: 10,000 × 8, random uniform `q1–q5` and random career labels (`generate_and_train_xgb_recommendation.py`); only 12 overlapping rows with primary.
+  - `master_dataset_filled.csv` and `master_dataset_final_balanced_...csv` were not present on `full-dataset-backup`.
+- Published `docs/DATASET_INVENTORY.md`, `docs/DATA_PROVENANCE.md`, `docs/DATA_QUALITY_REPORT.md`, `docs/HISTORICAL_TRAINING_AUDIT.md`, and `docs/MODEL_DATASET_COMPATIBILITY.md`.

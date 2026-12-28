@@ -35,7 +35,7 @@
 
 ## 3. Data Provenance, Synthetic Data Risks & Evaluation Strategy
 
-- **Data Provenance:** Historical datasets (`cwi_dataset_30000.xlsx`, `recommendation_dataset_10000.csv`) and training scripts exist in `CAREERWAVE.zip`'s `.git` branch `full-dataset-backup` (`9ed18f5`). Before reusing any of them, inspect their generation logic, licensing, and whether they contain synthetic or Kaggle-derived data.
+- **Data Provenance:** Historical datasets (`cwi_dataset_30000.xlsx`, `recommendation_dataset_10000.csv`, `recommendation_dataset_10000_backup.csv`) and training scripts were recovered from `full-dataset-backup` (`9ed18f5`) into `data/recovered/` and audited in `docs/DATA_PROVENANCE.md` and `docs/DATA_QUALITY_REPORT.md`. All three recovered datasets are synthetic; `recommendation_dataset_10000.csv` has 94.67% exact duplicates and target leakage in `score`, while `master_dataset_filled.csv` remains absent.
 - **Synthetic Data Risks:** Models trained on synthetic rule-generated data memorize the rule generator's assumptions, inflate in-distribution accuracy, and fail to generalize to real student behavior. Always label synthetic datasets clearly as `SYNTHETIC_DEMO` and never report synthetic test scores as real-world clinical/educational accuracy.
 - **Required Evaluation Metrics:** Stratified train/validation/test split (e.g., 70/15/15) with fixed random seed; report macro-F1, weighted-F1, per-class precision/recall, confusion matrix, and calibration/confidence reliability for classifiers; RMSE, MAE, and $R^2$ for CWI regression.
 - **Reproducibility & Versioning:** Log dataset SHA-256, feature schema version, dependency versions (`scikit-learn`, `xgboost`), and real held-out metrics in `models/model_registry.json`.
