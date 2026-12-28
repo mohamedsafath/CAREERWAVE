@@ -12,13 +12,12 @@
 - [x] **Task 2:** Clone repository, check out `careerwave/production-readiness`, validate & apply Phase 1 patch, commit (`2bc4b0a`), and push to GitHub while keeping `main` untouched.
 - [x] **Task 3:** Create isolated `.venv`, install pinned dependencies (`requirements.txt` + `pytest==9.2.0`), restore 6 checksum-verified `.pkl` models via `scripts/restore_models.py`, run `compileall`, Gunicorn `--check-config`, and all 31 offline regression tests, and initialize `docs/roadmap.md` and `docs/development-log.md`.
 
-## Phase 2: Machine Learning and Dataset Recovery — NEXT
-- [ ] Search original backup (`~/Desktop/CAREERWAVE.zip`) for any remaining training scripts, model schemas, or references (note: no `.csv`/`.xlsx` datasets were found outside `Lib/site-packages/`).
-- [ ] Inspect model schemas, preprocessing pipelines, and label encoders for all recovered artifacts.
-- [ ] Restore and validate career recommendations and CWI predictions; align survey inputs and 42-feature vs 5-feature expectations.
-- [ ] Rebuild missing training pipelines (including Random Forest CWI) with clearly labeled synthetic/de-identified data where originals are absent.
-- [ ] Evaluate accuracy, precision, recall, and F1-score on held-out data.
-- [ ] Restore dashboard analytics using verified data and assess recommendation fairness.
+## Phase 2: Machine Learning and Dataset Recovery — IN PROGRESS
+- [x] **Task 1:** Audit ML architecture, inspect all 6 checksum-verified artifacts via `scripts/audit_models.py`, map the 42-feature `career_model.pkl` contract, search `CAREERWAVE.zip` (located datasets & training scripts on `full-dataset-backup` `9ed18f5`), and publish `docs/ML_ARCHITECTURE_AUDIT.md`, `docs/MODEL_FEATURE_CONTRACTS.md`, and `docs/ML_RECOVERY_PLAN.md`.
+- [ ] **Task 2:** Inspect historical training scripts and dataset provenance from `full-dataset-backup` (`9ed18f5`) in an isolated temp directory without polluting the repo.
+- [ ] **Task 3:** Fix inference & guardrail mismatches (`_CATEGORY_WHITELIST` vs `xgb_recommendation_10000_model.pkl`, `/api/cwi` category mapping, `cwi.html` form field, dead `grade_model` load).
+- [ ] **Task 4:** Rebuild deterministic, non-demographic training & evaluation pipelines (including `rf_cwi_pipeline.pkl` and 4-category survey coverage) with real held-out metrics.
+- [ ] **Task 5:** Restore dashboard analytics using verified, clearly labeled data and assess recommendation fairness.
 
 ## Phase 3: Backend Completion
 - [ ] Audit and repair all Flask endpoints (`CAREERWAVEE/CW/api/`).

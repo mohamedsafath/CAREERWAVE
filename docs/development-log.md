@@ -35,3 +35,13 @@ Chronological record of verified engineering milestones, environment checks, and
 - **Offline Regression Suite (`pytest`):**
   - Ran 9 test modules under `CAREERWAVEE/tests/` with `GROQ_API_KEY=''`, `OPENAI_API_KEY=''`, and `CAREERWAVE_DB_PATH=/tmp/careerwave-ci-test.db`.
   - **Result:** `31 passed, 13 warnings in 42.54s` (all 13 warnings are `DeprecationWarning`s from `fpdf2` in `CAREERWAVEE/CW/api/pdf_report.py` for `Arial`, `txt`, `ln`, and `dest='S'`).
+
+## 2026-12-28 — Phase 2, Task 1: ML Architecture Audit & Feature Contract Analysis
+- Created `scripts/audit_models.py` for SHA-256-verified, read-only inspection and synthetic smoke testing of all 6 recovered artifacts.
+- **Key Findings:**
+  - `career_model.pkl` (42 features: 37 numeric, 5 categorical) has `0/42` features directly collected by the 10-question survey and includes demographic attributes (`gender_x`, `region`, `school_type`, `family_income_level`); recommended for retirement/replacement.
+  - `xgb_recommendation_10000_model.pkl` (7 features, 12 classes, 3 categories) predicts 4 classes (`CA/CFA`, `Robotics Engineer`, `Software Engineer`, `UX Designer`) missing from `unified_decision_engine.py`'s `_CATEGORY_WHITELIST`, causing valid ML predictions to be capped at `0.39` confidence.
+  - `xgb_cwi_pipeline.pkl` (11 features, `XGBRegressor`) works, but `/api/cwi` hardcodes `q1..q5=5` and passes `career` as `category`; `cwi.html` is missing `<input name="career">`.
+  - `rf_cwi_pipeline.pkl` is missing in both the repo and `CAREERWAVE.zip` (`models/rf_cwi/v1/` is empty).
+  - Discovered historical datasets (`cwi_dataset_30000.xlsx`, `recommendation_dataset_10000.csv`) and 19 training scripts in `CAREERWAVE.zip` inside `CAREERWAVE/.git` branch `full-dataset-backup` (`9ed18f5`).
+- Published `docs/ML_ARCHITECTURE_AUDIT.md`, `docs/MODEL_FEATURE_CONTRACTS.md`, and `docs/ML_RECOVERY_PLAN.md`.
