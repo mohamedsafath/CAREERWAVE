@@ -51,14 +51,14 @@ CAREERWAVE is a career guidance and counseling platform built with Python and Fl
 This project includes a `render.yaml` configured for Render's free Python web service.
 
 - Build command: `pip install -r requirements.txt`
-- Start command: `gunicorn --bind 0.0.0.0:$PORT CW.api.app:app`
+- Start command: `gunicorn --chdir CAREERWAVEE/CW/api --workers 1 --threads 4 --bind 0.0.0.0:$PORT app:app`
 - Render will provide `$PORT`
 
 ### Secrets
 
 Set secret environment variables in Render’s dashboard rather than committing them in the repository.
 
-Required secret:
+Optional AI provider secret (required for live Groq features):
 - `GROQ_API_KEY`
 
 ## Important notes
@@ -116,3 +116,7 @@ curl -X POST http://localhost:5050/resume/enhance \
 ## License
 
 This repository does not include a license file. Add one if you want to share or open source the project.
+
+## Production readiness
+
+See [the audit and completion plan](docs/PRODUCTION_READINESS.md). A fresh clone starts in limited mode until validated ML models and datasets are supplied. Password recovery is disabled pending secure email delivery. /healthz reports process liveness and current model/data availability.

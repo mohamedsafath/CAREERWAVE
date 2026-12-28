@@ -39,8 +39,9 @@ def test_hashed_otp_password_reset_edge_cases():
     assert len(otp_code) == 6
 
     # 2. Reset password with invalid OTP (should fail)
-    invalid_reset = reset_password(email, "000000", "NewPass123!")
-    assert invalid_reset is False
+    invalid_code = "000000" if otp_code != "000000" else "000001"
+    with pytest.raises(ValueError, match="Invalid or expired"):
+        reset_password(email, invalid_code, "NewPass123!")
 
     # 3. Reset password with valid OTP (should succeed)
     valid_reset = reset_password(email, otp_code, "NewPassword123!")

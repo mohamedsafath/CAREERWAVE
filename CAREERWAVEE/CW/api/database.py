@@ -6,6 +6,7 @@ The DB file is stored locally and should NEVER be committed to git.
 """
 
 import json
+import os
 import sqlite3
 import logging
 import secrets
@@ -15,7 +16,10 @@ _logger = logging.getLogger(__name__)
 
 import bcrypt
 
-DB_PATH = Path(__file__).resolve().parent / "careerwave.db"
+DB_PATH = Path(os.environ.get(
+    "CAREERWAVE_DB_PATH", str(Path(__file__).resolve().parent / "careerwave.db")
+)).expanduser().resolve()
+DB_PATH.parent.mkdir(parents=True, exist_ok=True)
 
 
 def get_db():

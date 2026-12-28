@@ -61,7 +61,14 @@ Focus ONLY on the given career and the student's information. Do not suggest oth
         # Fallback: Generate recommendations based on ML prediction only
         try:
             answers = student_profile.get("answers", [])
-            predicted_career = predict_role(answers) if answers else "Multiple careers"
+            predicted_career = predict_role(answers[:5], category=student_profile.get("category"), score=student_profile.get("score")) if isinstance(answers, list) else "Unknown"
+            if predicted_career == "Unknown":
+                return {
+                    "success": False,
+                    "predicted_career": student_profile.get("career") or student_profile.get("target_career"),
+                    "dynamic_recommendations": "AI guidance is temporarily unavailable. Explore your chosen career and consult a counselor.",
+                    "note": "No ML prediction available",
+                }
             
             fallback_recommendation = f"""
 CAREER RECOMMENDATION (Based on ML Analysis)

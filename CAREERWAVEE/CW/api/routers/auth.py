@@ -5,7 +5,7 @@ import logging
 
 _logger = logging.getLogger(__name__)
 
-from flask import Blueprint, request, jsonify, make_response
+from flask import Blueprint, request, jsonify, make_response, current_app
 from database import (
     create_user, authenticate_user, get_user_by_token,
     invalidate_session, get_profile, update_profile,
@@ -21,6 +21,10 @@ _PASSWORD_RE = re.compile(
 
 def _validate_password(password: str) -> str | None:
     """Return an error message string if the password is too weak, else None."""
+    if not isinstance(password, str):
+        return "Password must be a string"
+    if len(password.encode("utf-8")) > 72:
+        return "Password must be at most 72 UTF-8 bytes"
     if len(password) < 8:
         return 'Password must be at least 8 characters'
     if not re.search(r'[A-Z]', password):
@@ -46,8 +50,6 @@ _RATE_LIMITS = {
 
 def _check_rate_limit(action: str) -> bool:
     """Return True if the request is allowed, False if it should be blocked."""
-    if request.headers.get("X-Bypass-Rate-Limit") == "True":
-        return True
     max_calls, window = _RATE_LIMITS[action]
     ip = request.remote_addr or "unknown"
     key = f"{action}:{ip}"
@@ -116,7 +118,7 @@ def signup():
         "session_token",
         auth_result['token'],
         httponly=True,
-        secure=request.is_secure,
+        secure=request.is_secure or current_app.config["SESSION_COOKIE_SECURE"],
         samesite="Lax",
         max_age=7 * 24 * 60 * 60
     )
@@ -168,7 +170,7 @@ def login():
         "session_token",
         result['token'],
         httponly=True,
-        secure=request.is_secure,
+        secure=request.is_secure or current_app.config["SESSION_COOKIE_SECURE"],
         samesite="Lax",
         max_age=7 * 24 * 60 * 60
     )
@@ -241,38 +243,20 @@ def delete_account():
 
 @auth_bp.route('/forgot-password', methods=['POST'])
 def forgot_password():
-    """Generate a reset code for the given email."""
-    data = request.get_json(silent=True) or {}
-    email = (data.get('email') or '').strip()
-    if not email:
-        return jsonify({'success': False, 'message': 'Email is required'}), 400
-    try:
-        code = create_reset_token(email)
-    except ValueError:
-        # Don't reveal whether email exists — always return success
-        return jsonify({'success': True, 'message': 'If that email is registered, a reset code has been generated.'}), 200
-    # In a production app this code would be emailed.
-    # For this local project we return it in the response so the UI can show it.
-    return jsonify({'success': True, 'message': 'Reset code generated', 'reset_code': code}), 200
+    """Fail closed until a verified email delivery flow is implemented."""
+    return jsonify({
+        "success": False,
+        "message": "Password recovery is temporarily unavailable. Please contact the site administrator.",
+    }), 503
 
 
 @auth_bp.route('/reset-password', methods=['POST'])
 def reset_password_route():
-    """Verify reset code and set a new password."""
-    data = request.get_json(silent=True) or {}
-    email = (data.get('email') or '').strip()
-    code = (data.get('code') or '').strip()
-    new_password = data.get('new_password') or ''
-    if not email or not code or not new_password:
-        return jsonify({'success': False, 'message': 'Email, code, and new password are required'}), 400
-    pw_error = _validate_password(new_password)
-    if pw_error:
-        return jsonify({'success': False, 'message': pw_error}), 400
-    try:
-        reset_password(email, code, new_password)
-    except ValueError as e:
-        return jsonify({'success': False, 'message': str(e)}), 400
-    return jsonify({'success': True, 'message': 'Password has been reset. You can now log in.'}), 200
+    """Do not accept previously exposed recovery codes."""
+    return jsonify({
+        "success": False,
+        "message": "Password recovery is temporarily unavailable. Please contact the site administrator.",
+    }), 503
 
 
 @auth_bp.route('/health', methods=['GET'])

@@ -5,7 +5,7 @@ Verifies PDF generation/downloads and LLM primary-to-fallback provider failover.
 
 import sys
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import patch, Mock
 
 API_DIR = Path(__file__).resolve().parent.parent / "CW" / "api"
 if str(API_DIR) not in sys.path:
@@ -40,11 +40,23 @@ def test_pdf_download_generation(client):
     assert len(resp.data) > 500  # Non-empty PDF payload
 
 
-def test_llm_fallback_resilience():
-    """Verify call_llm triggers fallback provider when primary provider raises an exception."""
-    # Mock primary provider failure (Groq exception) and verify fallback execution
-    with patch("services.llm_client._call_groq", side_effect=Exception("Primary Groq API unreachable/rate-limited")):
-        with patch("services.llm_client._call_fallback", return_value="Fallback LLM response content") as mock_fallback:
-            reply = call_llm("Explain machine learning", system_prompt="You are a helpful assistant")
-            assert mock_fallback.called
-            assert reply == "Fallback LLM response content"
+def test_llm_fallback_resilience(monkeypatch):
+    """Exercise the actual provider interfaces without contacting either service."""
+    monkeypatch.setenv("GROQ_API_KEY", "test-only")
+    monkeypatch.setenv("OPENAI_API_KEY", "test-only")
+    reply = Mock(status_code=200)
+    reply.json.return_value = {"choices": [{"message": {"content": "Fallback LLM response content"}}]}
+    with patch("groq.Groq", side_effect=RuntimeError("simulated outage")):
+        with patch("requests.post", return_value=reply) as fallback:
+            result = call_llm("Explain machine learning", system_prompt="You are a helpful assistant")
+            assert result == "Fallback LLM response content"
+            fallback.assert_called_once()
+
+def test_llm_offline_fallback(monkeypatch):
+    monkeypatch.setenv("GROQ_API_KEY", "")
+    monkeypatch.setenv("OPENAI_API_KEY", "")
+    with patch("groq.Groq") as primary, patch("requests.post") as secondary:
+        result = call_llm("Explain machine learning")
+        assert isinstance(result, str) and result
+        primary.assert_not_called()
+        secondary.assert_not_called()

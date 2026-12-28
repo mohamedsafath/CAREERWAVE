@@ -7,8 +7,16 @@ import threading
 import textwrap
 from pathlib import Path
 
+# Load environment before importing modules that read configuration at import time.
+# Keep existing environment variables authoritative; repository-root .env is supported.
+for _env_dir in (Path(__file__).resolve().parent, *Path(__file__).resolve().parents[1:4]):
+    _env_file = _env_dir / ".env"
+    if _env_file.is_file():
+        load_dotenv(dotenv_path=_env_file, override=False)
+
 import joblib
 import matplotlib
+matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import networkx as nx
 import pandas as pd
@@ -27,6 +35,7 @@ from services.data_surveys import creative_survey, finance_survey, stem_survey, 
 from services.groq_recommender import generate_career_insights, get_groq_recommendations
 from services.recommender import generate_recommendations, recommend_from_profile
 from services.survey_engine import calculate_score
+from services.ml_recommender import survey_model_available
 from services.unified_decision_engine import (
     get_final_recommendation,
     get_recommendation_bundle,
@@ -69,8 +78,6 @@ class _TTLCache:
 _mindmap_cache = _TTLCache(ttl=600)   # 10-minute cache for mindmap data/images
 _catalog_cache = _TTLCache(ttl=3600)  # 1-hour cache for career list
 # ─────────────────────────────────────────────────────────────────────────────
-
-matplotlib.use('Agg')
 
 from services.model_registry import get_active_model_path
 
@@ -340,20 +347,6 @@ def _find_career_mindmap(career_name, mindmaps):
 def _mask_secret(secret):
     return "configured" if secret else "missing"
 
-def _load_env_files():
-    """Load .env from API and parent folders so startup cwd does not matter."""
-    base_dir = Path(__file__).resolve().parent
-    env_candidates = [
-        base_dir / ".env",
-        base_dir.parent / ".env",
-        base_dir.parent.parent / ".env",
-    ]
-    for env_path in env_candidates:
-        if env_path.exists():
-            load_dotenv(dotenv_path=env_path, override=False)
-
-
-_load_env_files()
 logger.info("GROQ_API_KEY status: %s", _mask_secret(os.getenv("GROQ_API_KEY")))
 
 app = Flask(__name__, static_folder=str(FRONTEND_DIR))
@@ -364,6 +357,23 @@ CORS(app, origins=[
     "http://localhost:8080",
 ])
 app.config['MAX_CONTENT_LENGTH'] = 2 * 1024 * 1024  # 2 MB request size limit
+
+# Only set for deployments served over HTTPS (e.g. Render's reverse proxy).
+app.config["SESSION_COOKIE_SECURE"] = os.getenv("CAREERWAVE_SECURE_COOKIES", "").lower() == "true"
+
+@app.get("/healthz")
+def healthz():
+    """Liveness plus feature availability; never expose credentials or paths."""
+    return jsonify({
+        "status": "ok",
+        "features": {
+            "cwi_model_loaded": cwi_model is not None,
+            "survey_model_loaded": survey_model_available(),
+            "cwi_dataset_available": CWI_DATASET_XLSX_PATH.is_file() or CWI_DATASET_CSV_PATH.is_file(),
+            "groq_configured": bool(os.getenv("GROQ_API_KEY")),
+        },
+    })
+
 
 # Register blueprints
 app.register_blueprint(counselor_bp)
@@ -1040,7 +1050,7 @@ except Exception as e:
 @app.route("/api/predict-cwi", methods=["POST"])
 def predict_cwi():
     if cwi_model is None:
-        return jsonify({"error": "CWI model not loaded."}), 500
+        return jsonify({"error": "CWI model unavailable. Install the validated model artifacts."}), 503
     payload = request.get_json(silent=True) or {}
     if not payload:
         return jsonify({"error": "Request payload is required."}), 400
@@ -1057,7 +1067,7 @@ def cwi_score():
     try:
         if cwi_model is None:
             logger.error("CWI model is None")
-            return jsonify({"error": "CWI model not loaded."}), 500
+            return jsonify({"error": "CWI model unavailable. Install the validated model artifacts."}), 503
         payload = request.get_json(silent=True) or {}
         if not payload:
             return jsonify({"error": "Request payload is required."}), 400
@@ -1208,7 +1218,7 @@ def cwi_dashboard():
             resp = make_response(jsonify(snapshot))
             resp.headers["X-Cache"] = "FALLBACK"
             return resp
-        return jsonify({"error": "An internal error occurred"}), 500
+        return jsonify({"error": "CWI dashboard data unavailable."}), 503
 
 
 # Dashboard API for Master Dataset

@@ -268,7 +268,7 @@ def _compute_bundle_cached(
         rule_careers = []
     rule_top = (rule_careers[0] if rule_careers else "Career Exploration").strip()
 
-    ml_top, ml_conf = predict_role_with_confidence(_to_5_answers(answers))
+    ml_top, ml_conf = predict_role_with_confidence(answers[:5], category=category, score=score_data.get("score"))
     if not isinstance(ml_top, str):
         ml_top = "Unknown"
 

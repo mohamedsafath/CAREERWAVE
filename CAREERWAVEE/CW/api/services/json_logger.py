@@ -6,6 +6,7 @@ Logs security events (auth fail/lockout), guardrail overrides, LLM fallbacks, an
 
 import json
 import logging
+import os
 from datetime import datetime
 from logging.handlers import RotatingFileHandler
 from pathlib import Path
@@ -45,9 +46,12 @@ def configure_structured_logging(log_file_path: Path | str | None = None) -> log
         return root_logger
 
     if log_file_path is None:
-        log_file_path = Path(__file__).resolve().parent.parent / "careerwave.json.log"
+        log_file_path = os.getenv("CAREERWAVE_LOG_PATH") or Path(__file__).resolve().parent.parent / "careerwave.json.log"
 
-    json_handler = RotatingFileHandler(str(log_file_path), maxBytes=5 * 1024 * 1024, backupCount=3)
+    try:
+        json_handler = RotatingFileHandler(str(log_file_path), maxBytes=5 * 1024 * 1024, backupCount=3)
+    except OSError:
+        json_handler = logging.StreamHandler()
     json_handler.setFormatter(JsonFormatter())
     json_handler.setLevel(logging.INFO)
 

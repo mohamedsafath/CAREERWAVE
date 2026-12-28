@@ -12,3 +12,5 @@ scikit-learn==1.8.0
 numpy==2.3.5
 bcrypt==5.1.0
 fpdf2==2.9.0
+xgboost-cpu==3.2.0; platform_system == "Linux"
+xgboost==3.2.0; platform_system != "Linux"

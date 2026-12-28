@@ -1,14 +1,13 @@
 services:
-  - type: web_service
+  - type: web
     name: careerwave-api
-    env: python
+    runtime: python
     plan: free
     buildCommand: pip install -r requirements.txt
-    startCommand: gunicorn --bind 0.0.0.0:$PORT CW.api.app:app
+    startCommand: gunicorn --chdir CAREERWAVEE/CW/api --workers 1 --threads 4 --bind 0.0.0.0:$PORT app:app
+    healthCheckPath: /healthz
     envVars:
-      - key: PORT
-        value: 10000
-        fromDatabase: false
-      # Add secret env vars on Render dashboard, not here
-      # - key: GROQ_API_KEY
-      #   sync: false
+      - key: PYTHON_VERSION
+        value: 3.12.16
+      - key: CAREERWAVE_SECURE_COOKIES
+        value: "true"
