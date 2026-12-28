@@ -29,35 +29,8 @@ def recommend_from_profile(marks10, marks12, skills, interests, achievements):
         url = f"https://www.google.com/search?q={encoded}"
         results.append({"title": f"Google Search: {safe_q[:80]}", "url": url})
     return results[:10]
-import joblib
-import pandas as pd
-
-# Load XGBoost models and LabelEncoders
-def load_xgb_models():
-    base = os.path.dirname(__file__)
-    # Survey model
-    survey_model_path = os.path.join(base, 'xgb_recommendation_10000_model.pkl')
-    # Overall grade model
-    grade_model_path = os.path.join(base, 'xgb_overall_grade_careers_model.pkl')
-    survey_model = None
-    survey_le = None
-    grade_model = None
-    grade_le = None
-    try:
-        survey_bundle = joblib.load(survey_model_path)
-        survey_model = survey_bundle['model']
-        survey_le = survey_bundle['label_encoder']
-    except Exception as e:
-        _logger.error("Error loading survey XGBoost or LabelEncoder: %s", e)
-    try:
-        grade_bundle = joblib.load(grade_model_path)
-        grade_model = grade_bundle['model']
-        grade_le = grade_bundle['label_encoder']
-    except Exception as e:
-        _logger.error("Error loading grade XGBoost or LabelEncoder: %s", e)
-    return survey_model, survey_le, grade_model, grade_le
-
-survey_model, survey_le, grade_model, grade_le = load_xgb_models()
+# Dead import-time XGBoost/overall-grade model deserialization removed;
+# survey inference is handled by services.ml_recommender.
 
 def load_career_list():
     try:
@@ -119,6 +92,8 @@ def generate_recommendations(category, score_data):
         "Data Scientist":       ["GATE (CS/DA)", "UGC NET (Computer Science)", "JEE Advanced", "IIT JAM (Mathematical Statistics)", "JEST"],
         "AI Engineer":          ["GATE (CS/AI)", "JEE Advanced", "UGC NET (Computer Science)", "IIT JAM (CS)", "JEST"],
         "Engineer":             ["JEE Main", "JEE Advanced", "BITSAT", "VITEEE", "SRMJEEE", "MET (Manipal)", "COMEDK UGET", "WBJEE", "KCET", "AP EAMCET", "TS EAMCET", "MHT CET", "GATE"],
+        "Software Engineer":    ["GATE (CS/IT)", "JEE Main", "BITSAT", "VITEEE", "TCS NQT", "UGC NET (Computer Science)"],
+        "Robotics Engineer":    ["JEE Main", "JEE Advanced", "GATE (ME/EC/CS)", "BITSAT", "VITEEE"],
         "IT Professional":      ["GATE (CS/IT)", "UGC NET (Computer Science)", "NIELIT Exams", "ISRO Scientist Exam", "TCS NQT", "Infosys Certification"],
         "Research Assistant":   ["GATE", "IIT JAM", "CSIR NET", "UGC NET", "JEST", "TIFR Entrance"],
         "IT Support":           ["NIELIT (O/A/B/C Level)", "State Polytechnic Entrance", "ITI Entrance", "JEXPO"],
@@ -141,6 +116,7 @@ def generate_recommendations(category, score_data):
         "Lead Designer":        ["NID DAT", "UCEED", "CEED", "NIFT Entrance", "PEARL Academy Entrance", "MIT DAT (Manipal)"],
         "Artist":               ["NIFT Entrance", "BHU UET (Fine Arts)", "Jamia Millia – Fine Arts Entrance", "JNU Creative Arts Entrance", "FTII Entrance", "NSD Entrance"],
         "Designer":             ["UCEED", "NID DAT", "NIFT Entrance", "CEED", "PEARL Academy Entrance", "Symbiosis SET (Design)", "MIT DAT"],
+        "UX Designer":          ["UCEED", "CEED", "NID DAT", "Symbiosis SET (Design)", "MIT DAT"],
         "Content Creator":      ["IIMC Entrance", "Symbiosis SET (Media)", "XIC OET (Xavier's Mumbai)", "IPU CET (Mass Communication)", "JMIEEE (Mass Media)", "ACJ Entrance"],
         "Animator":             ["NID DAT", "NIFT Entrance", "MAAC Entrance", "Arena Animation Entrance", "Frameboxx Entrance", "Whistling Woods Entrance"],
         "Junior Designer":      ["NIFT Entrance", "NID DAT", "State Fine Arts Entrance", "UCEED", "BHU UET (Visual Arts)"],
@@ -160,6 +136,7 @@ def generate_recommendations(category, score_data):
         "Investment Banker":    ["CAT", "XAT", "NMAT", "SNAP", "CFA Level I", "GMAT", "IBPS PO", "SBI PO"],
         "Financial Analyst":    ["CFA (all levels)", "CAT", "FRM", "NISM Certification", "NCFM", "GMAT"],
         "Chartered Accountant": ["CA Foundation", "CA Intermediate", "CA Final", "CMA Foundation"],
+        "CA/CFA":               ["CA Foundation", "CA Intermediate", "CA Final", "CFA (all levels)"],
         "Accountant":           ["CA Foundation", "CMA Foundation", "ICSI CS Foundation", "CUET (Commerce)", "State-level B.Com Entrance"],
         "Business Analyst":     ["CAT", "XAT", "SNAP", "NMAT", "GMAT", "IIFT Entrance"],
         "Auditor":              ["CA Intermediate", "CA Final", "CMA Intermediate", "ICSI CS Exam", "UPSC (Indian Audit & Accounts Service)"],
@@ -2085,25 +2062,36 @@ def generate_recommendations(category, score_data):
         universities = ["Sathyabama Institute of Science and Technology"]
         internships = ["General Internship"]
 
+    _RESOURCE_ALIAS = {
+        "Software Engineer": "IT Professional",
+        "Robotics Engineer": "Engineer",
+        "UX Designer": "Designer",
+        "CA/CFA": "Chartered Accountant",
+    }
+
     # ── Collect exams per recommended career ──
     career_exams = {}
     for career in survey_recommendation:
-        career_exams[career] = CAREER_EXAMS.get(career, [])
+        alias = _RESOURCE_ALIAS.get(career, "")
+        career_exams[career] = CAREER_EXAMS.get(career) or CAREER_EXAMS.get(alias, [])
 
     # ── Collect best colleges per recommended career ──
     career_colleges = {}
     for career in survey_recommendation:
-        career_colleges[career] = CAREER_COLLEGES.get(career, universities)
+        alias = _RESOURCE_ALIAS.get(career, "")
+        career_colleges[career] = CAREER_COLLEGES.get(career) or CAREER_COLLEGES.get(alias, universities)
 
     # ── Collect required skills per recommended career ──
     career_skills = {}
     for career in survey_recommendation:
-        career_skills[career] = CAREER_SKILLS.get(career, skills)
+        alias = _RESOURCE_ALIAS.get(career, "")
+        career_skills[career] = CAREER_SKILLS.get(career) or CAREER_SKILLS.get(alias, skills)
 
     # ── Collect internships per recommended career ──
     career_internships = {}
     for career in survey_recommendation:
-        career_internships[career] = CAREER_INTERNSHIPS.get(career, internships)
+        alias = _RESOURCE_ALIAS.get(career, "")
+        career_internships[career] = CAREER_INTERNSHIPS.get(career) or CAREER_INTERNSHIPS.get(alias, internships)
 
     grade_recommendation = survey_recommendation
 

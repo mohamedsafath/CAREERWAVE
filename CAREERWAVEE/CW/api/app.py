@@ -2,6 +2,7 @@ from dotenv import load_dotenv
 import io
 import json
 import logging
+import math
 import os
 import threading
 import textwrap
@@ -35,7 +36,12 @@ from services.data_surveys import creative_survey, finance_survey, stem_survey, 
 from services.groq_recommender import generate_career_insights, get_groq_recommendations
 from services.recommender import generate_recommendations, recommend_from_profile
 from services.survey_engine import calculate_score
-from services.ml_recommender import survey_model_available
+from services.career_contracts import (
+    infer_category_for_career,
+    normalize_career_name,
+    try_normalize_category,
+)
+from services.ml_recommender import experimental_ml_enabled, survey_model_available
 from services.unified_decision_engine import (
     get_final_recommendation,
     get_recommendation_bundle,
@@ -808,14 +814,14 @@ def serve_frontend(filename):
 # ----------------------------
 @app.route("/survey/<category>")
 def survey(category):
-    category = category.upper()
-    if category == "STEM":
+    norm = try_normalize_category(category)
+    if norm == "STEM":
         return jsonify({"category": "STEM", "questions": stem_survey})
-    elif category in ("CREATIVE", "ARTS"):
+    elif norm == "CREATIVE":
         return jsonify({"category": "ARTS", "questions": creative_survey})
-    elif category == "FINANCE":
+    elif norm == "FINANCE":
         return jsonify({"category": "FINANCE", "questions": finance_survey})
-    elif category == "MEDICAL":
+    elif norm == "MEDICAL":
         return jsonify({"category": "MEDICAL", "questions": medical_survey})
     return jsonify({"error": "Invalid category"}), 400
 
@@ -838,20 +844,21 @@ def recommend():
         data = request.get_json(silent=True) or {}
         logger.info("/recommend called")
 
-        category = (data.get("category") or "").upper()
+        raw_category = data.get("category")
         answers = data.get("answers")
         user_survey = data.get("userSurvey", {})
 
-        if not category:
+        if not raw_category or not str(raw_category).strip():
             return jsonify({
                 "error": "Missing category",
                 "recommendation": get_fallback_recommendation("Category missing in request.")
             }), 400
 
-        if category not in ("STEM", "CREATIVE", "ARTS", "FINANCE", "MEDICAL"):
+        category = try_normalize_category(raw_category)
+        if category is None:
             return jsonify({
                 "error": "Invalid category",
-                "recommendation": get_fallback_recommendation("Invalid category provided.", category=category)
+                "recommendation": get_fallback_recommendation("Invalid category provided.", category=str(raw_category))
             }), 400
 
         if not isinstance(answers, list) or not (10 <= len(answers) <= 14):
@@ -1047,6 +1054,44 @@ except Exception as e:
     logger.exception("CWI model not loaded: %s", e)
     cwi_model = None
 
+def _parse_bounded_float(value, name: str, low: float, high: float) -> float:
+    if value is None or isinstance(value, bool):
+        raise ValueError(f"Missing or invalid '{name}'")
+    try:
+        num = float(value)
+    except (TypeError, ValueError):
+        raise ValueError(f"'{name}' must be numeric")
+    if not math.isfinite(num):
+        raise ValueError(f"'{name}' must be finite")
+    if num < low or num > high:
+        raise ValueError(f"'{name}' must be between {low:g} and {high:g}")
+    return num
+
+
+def _compute_deterministic_cwi(interest: float, skill: float, academics: float, personality: float, demand: float) -> float:
+    """Transparent weighted CWI formula (0-100); not a validated psychometric test."""
+    raw = (
+        0.30 * interest
+        + 0.30 * skill
+        + 0.20 * academics
+        + 0.12 * personality
+        + 0.08 * demand
+    )
+    return round(max(0.0, min(100.0, raw)), 2)
+
+
+def _cwi_label(score: float) -> str:
+    if score >= 80:
+        return "Excellent Fit"
+    if score >= 70:
+        return "Strong Fit"
+    if score >= 60:
+        return "Good Fit"
+    if score >= 50:
+        return "Moderate Fit"
+    return "Keep Exploring"
+
+
 @app.route("/api/predict-cwi", methods=["POST"])
 def predict_cwi():
     if cwi_model is None:
@@ -1056,47 +1101,83 @@ def predict_cwi():
         return jsonify({"error": "Request payload is required."}), 400
     try:
         df = pd.DataFrame([payload])
-        pred = cwi_model.predict(df)[0]
-        return jsonify({"cwi": float(pred)})
-    except Exception as e:
+        pred = float(cwi_model.predict(df)[0])
+        if not math.isfinite(pred):
+            return jsonify({"error": "Non-finite prediction produced."}), 500
+        return jsonify({"cwi": pred, "scoring_method": "ml_direct"})
+    except Exception:
         logger.exception("/api/predict-cwi failed")
         return jsonify({"error": "Prediction failed. Check that payload keys match expected features."}), 400
 
+
 @app.route("/api/cwi", methods=["POST"])
 def cwi_score():
+    if cwi_model is None:
+        logger.error("CWI model is None")
+        return jsonify({"error": "CWI model unavailable. Install the validated model artifacts."}), 503
+    payload = request.get_json(silent=True) or {}
+    if not isinstance(payload, dict) or not payload:
+        return jsonify({"error": "Request payload is required."}), 400
+
     try:
-        if cwi_model is None:
-            logger.error("CWI model is None")
-            return jsonify({"error": "CWI model unavailable. Install the validated model artifacts."}), 503
-        payload = request.get_json(silent=True) or {}
-        if not payload:
-            return jsonify({"error": "Request payload is required."}), 400
-        df = pd.DataFrame([{ 
-            "category": payload.get("career", "STEM"),
-            "q1": 5, "q2": 5, "q3": 5, "q4": 5, "q5": 5,
-            "interest_match": float(payload.get("interest", 0)),
-            "skill_match": float(payload.get("skill", 0)),
-            "academic_score": float(payload.get("academics", 0)),
-            "personality_alignment": float(payload.get("personality", 0)),
-            "demand_score": float(payload.get("demand", 0))
-        }])
-        pred = cwi_model.predict(df)[0]
-        if pred >= 80:
-            label = "Excellent Fit"
-        elif pred >= 70:
-            label = "Strong Fit"
-        elif pred >= 60:
-            label = "Good Fit"
-        elif pred >= 50:
-            label = "Moderate Fit"
+        career_raw = payload.get("career", "")
+        career_name = normalize_career_name(career_raw)
+
+        raw_category = payload.get("category")
+        if raw_category is not None and str(raw_category).strip():
+            canonical_cat = try_normalize_category(raw_category)
+            if canonical_cat is None:
+                return jsonify({"error": f"Unsupported category: {raw_category}"}), 400
         else:
-            label = "Keep Exploring"
+            canonical_cat = infer_category_for_career(career_name) or try_normalize_category(career_raw)
+            if canonical_cat is None:
+                if not career_name:
+                    return jsonify({"error": "Either 'career' or 'category' is required."}), 400
+                canonical_cat = "STEM"
+
+        interest = _parse_bounded_float(payload.get("interest"), "interest", 0.0, 100.0)
+        skill = _parse_bounded_float(payload.get("skill"), "skill", 0.0, 100.0)
+        academics = _parse_bounded_float(payload.get("academics"), "academics", 0.0, 100.0)
+        personality = _parse_bounded_float(payload.get("personality"), "personality", 0.0, 100.0)
+        demand = _parse_bounded_float(payload.get("demand"), "demand", 0.0, 100.0)
+
+        survey_answers = payload.get("survey_answers")
+        if isinstance(survey_answers, list) and len(survey_answers) >= 5:
+            q_vals = [_parse_bounded_float(v, f"survey_answers[{i}]", 1.0, 5.0) for i, v in enumerate(survey_answers[:5])]
+        elif any(f"q{i}" in payload for i in range(1, 6)):
+            q_vals = [_parse_bounded_float(payload.get(f"q{i}", 3.0), f"q{i}", 1.0, 5.0) for i in range(1, 6)]
+        else:
+            q_vals = [3.0, 3.0, 3.0, 3.0, 3.0]
+
+        use_ml = experimental_ml_enabled() and canonical_cat in ("STEM", "CREATIVE", "FINANCE")
+        if use_ml:
+            cat_for_model = {"STEM": "STEM", "CREATIVE": "Creative", "FINANCE": "Finance"}[canonical_cat]
+            df = pd.DataFrame([{
+                "category": cat_for_model,
+                "q1": q_vals[0], "q2": q_vals[1], "q3": q_vals[2], "q4": q_vals[3], "q5": q_vals[4],
+                "interest_match": interest,
+                "skill_match": skill,
+                "academic_score": academics,
+                "personality_alignment": personality,
+                "demand_score": demand,
+            }])
+            pred = round(max(0.0, min(100.0, float(cwi_model.predict(df)[0]))), 2)
+            scoring_method = "ml_experimental"
+        else:
+            pred = _compute_deterministic_cwi(interest, skill, academics, personality, demand)
+            scoring_method = "deterministic"
+
         return jsonify({
-            "career": payload.get("career", ""),
-            "cwi": round(float(pred), 2),
-            "label": label
-        })
-    except Exception as e:
+            "career": career_name,
+            "category": canonical_cat,
+            "cwi": pred,
+            "label": _cwi_label(pred),
+            "scoring_method": scoring_method,
+            "disclaimer": "Indicative alignment score; not a validated psychometric assessment.",
+        }), 200
+    except ValueError as ve:
+        return jsonify({"error": str(ve)}), 400
+    except Exception:
         logger.exception("/api/cwi failed")
         return jsonify({"error": "An internal error occurred"}), 500
 

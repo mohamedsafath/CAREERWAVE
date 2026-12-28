@@ -15,7 +15,7 @@
 ## Phase 2: Machine Learning and Dataset Recovery — IN PROGRESS
 - [x] **Task 1:** Audit ML architecture, inspect all 6 checksum-verified artifacts via `scripts/audit_models.py`, map the 42-feature `career_model.pkl` contract, search `CAREERWAVE.zip` (located datasets & training scripts on `full-dataset-backup` `9ed18f5`), and publish `docs/ML_ARCHITECTURE_AUDIT.md`, `docs/MODEL_FEATURE_CONTRACTS.md`, and `docs/ML_RECOVERY_PLAN.md`.
 - [x] **Task 2:** Recover historical datasets and training scripts from `full-dataset-backup` (`9ed18f5`) into gitignored `data/recovered/`, create `scripts/audit_datasets.py` + tests, and publish `docs/DATASET_INVENTORY.md`, `docs/DATA_PROVENANCE.md`, `docs/DATA_QUALITY_REPORT.md`, `docs/HISTORICAL_TRAINING_AUDIT.md`, and `docs/MODEL_DATASET_COMPATIBILITY.md`.
-- [ ] **Task 3:** Fix inference & guardrail mismatches (`_CATEGORY_WHITELIST` vs `xgb_recommendation_10000_model.pkl`, `/api/cwi` category mapping, `cwi.html` form field, dead `grade_model` load).
+- [x] **Task 3:** Fix inference & guardrail contracts (`services/career_contracts.py`, `CAREERWAVE_EXPERIMENTAL_ML` opt-in guardrail, `/api/cwi` & `cwi.html` career/category separation + deterministic CWI scoring, dead `grade_model` load removal, `groq_recommender` `llm_client` routing) and publish `docs/INFERENCE_CONTRACTS.md`, `docs/ML_GUARDRAILS.md`, and `docs/CWI_SCORING_CONTRACT.md`.
 - [ ] **Task 4:** Rebuild deterministic, non-demographic training & evaluation pipelines (including `rf_cwi_pipeline.pkl` and 4-category survey coverage) with real held-out metrics.
 - [ ] **Task 5:** Restore dashboard analytics using verified, clearly labeled data and assess recommendation fairness.
 

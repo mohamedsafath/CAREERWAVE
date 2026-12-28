@@ -59,13 +59,17 @@ class CareerFitScorer:
                 _logger.warning("[CWI Model] XGBoost model not found at %s", model_path)
         except Exception as e:
             _logger.error("[CWI Model] Error loading XGBoost: %s", e)
-        # Load Random Forest model
-        try:
-            from .rf_fit_score import load_random_forest
-            self.rf_model = load_random_forest()
-            _logger.info("[CWI Model] Random Forest pipeline loaded successfully")
-        except Exception as e:
-            _logger.error("[CWI Model] Error loading Random Forest: %s", e)
+        # Load optional Random Forest model only when explicitly enabled
+        if self.use_random_forest:
+            try:
+                from .rf_fit_score import MODEL_PATH as _RF_MODEL_PATH, load_random_forest
+                if os.path.exists(_RF_MODEL_PATH):
+                    self.rf_model = load_random_forest()
+                    _logger.info("[CWI Model] Random Forest pipeline loaded successfully")
+                else:
+                    _logger.info("[CWI Model] Optional Random Forest pipeline absent; using deterministic fit weights.")
+            except Exception as e:
+                _logger.warning("[CWI Model] Random Forest unavailable: %s", e)
     
     # ========================
     # 1. MULTI-DIMENSIONAL SCORING

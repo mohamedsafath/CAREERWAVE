@@ -1,14 +1,22 @@
 """Category-aware survey inference; never fabricate full-profile features."""
 import logging
 import math
+import os
 import pandas as pd
 import joblib
 from pathlib import Path
 
+from services.career_contracts import try_normalize_category
+
 _logger = logging.getLogger(__name__)
 _SURVEY_PATH = Path(__file__).resolve().parent / "xgb_recommendation_10000_model.pkl"
 _FEATURES = ["cat_enc", "q1", "q2", "q3", "q4", "q5", "score"]
-_CATEGORIES = {"STEM": "STEM", "CREATIVE": "Creative", "ARTS": "Creative", "FINANCE": "Finance"}
+_CATEGORIES = {"STEM": "STEM", "CREATIVE": "Creative", "FINANCE": "Finance"}
+
+
+def experimental_ml_enabled() -> bool:
+    """Return True only when unvalidated experimental ML inference is explicitly opted in."""
+    return os.getenv("CAREERWAVE_EXPERIMENTAL_ML", "false").strip().lower() in ("1", "true", "yes", "on")
 
 
 def _load_survey():
@@ -43,7 +51,8 @@ def predict_role_with_confidence(answers, category=None, score=None):
     five survey answers cannot supply its complete feature schema.
     A missing/unsupported category falls back to the rule engine.
     """
-    mapped = _CATEGORIES.get(str(category or "").upper())
+    canonical = try_normalize_category(category)
+    mapped = _CATEGORIES.get(canonical or "")
     if _survey is None or mapped is None or not isinstance(answers, (list, tuple)) or len(answers) != 5:
         return "Unknown", 0.0
     try:

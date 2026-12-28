@@ -55,3 +55,11 @@ Chronological record of verified engineering milestones, environment checks, and
   - `recommendation_dataset_10000_backup.csv`: 10,000 × 8, random uniform `q1–q5` and random career labels (`generate_and_train_xgb_recommendation.py`); only 12 overlapping rows with primary.
   - `master_dataset_filled.csv` and `master_dataset_final_balanced_...csv` were not present on `full-dataset-backup`.
 - Published `docs/DATASET_INVENTORY.md`, `docs/DATA_PROVENANCE.md`, `docs/DATA_QUALITY_REPORT.md`, `docs/HISTORICAL_TRAINING_AUDIT.md`, and `docs/MODEL_DATASET_COMPATIBILITY.md`.
+
+## 2026-12-28 — Phase 2, Task 3: Inference Contracts, ML Guardrails & CWI Repairs
+- Added centralized `CAREERWAVEE/CW/api/services/career_contracts.py` (`STEM`, `CREATIVE`, `FINANCE`, `MEDICAL`, verified career aliases, and `CA/CFA`, `Robotics Engineer`, `Software Engineer`, `UX Designer` whitelist/resource support).
+- Enforced opt-in ML guardrail (`CAREERWAVE_EXPERIMENTAL_ML=false` by default) in `ml_recommender.py` and `unified_decision_engine.py` so unvalidated synthetic-trained ML outputs cannot override authoritative rule-based guidance.
+- Repaired `CAREERWAVEE/CW/api/frontend/cwi.html` (added `name="career"` and `name="category"` inputs) and `/api/cwi` in `app.py` (separated `career` and `category`, removed hardcoded `q1..q5=5`, added finite `[0, 100]` validation, and implemented deterministic CWI scoring by default).
+- Removed dead import-time `grade_model` loading in `recommender.py`, avoided noisy missing-RF loads in `survey_engine.py` and `career_fit_score.py`, and routed `generate_career_insights()` through `llm_client.call_llm` with offline fallback.
+- Added `CAREERWAVEE/tests/test_inference_contracts.py` (14 new tests); full offline suite passed (`48 passed, 13 warnings`).
+- Published `docs/INFERENCE_CONTRACTS.md`, `docs/ML_GUARDRAILS.md`, and `docs/CWI_SCORING_CONTRACT.md`.

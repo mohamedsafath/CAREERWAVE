@@ -280,12 +280,20 @@
                     <section class="cwi-form-card">
                         <h2>Enter Inputs</h2>
                         <form id="cwiForm" class="cwi-form">
-                            <label id="careerLabel">Career Name:</label>
+                            <label id="careerLabel">Career Name: <input type="text" name="career" placeholder="e.g., Data Scientist" required class="input"></label>
+                            <label>Category:
+                                <select name="category" class="input" required>
+                                    <option value="STEM">STEM</option>
+                                    <option value="CREATIVE">Creative</option>
+                                    <option value="FINANCE">Finance</option>
+                                    <option value="MEDICAL">Medical</option>
+                                </select>
+                            </label>
                             <label>Interest Match (0-100): <input type="number" name="interest" min="0" max="100" required class="input"></label>
                             <label>Skill Match (0-100): <input type="number" name="skill" min="0" max="100" required class="input"></label>
-                            <label>Academic Alignment (0-100): <input type="number" name="academics" min="0" max="100" class="input"></label>
-                            <label>Personality Alignment (0-100): <input type="number" name="personality" min="0" max="100" class="input"></label>
-                            <label>Industry Demand (0-100): <input type="number" name="demand" min="0" max="100" class="input"></label>
+                            <label>Academic Alignment (0-100): <input type="number" name="academics" min="0" max="100" required class="input"></label>
+                            <label>Personality Alignment (0-100): <input type="number" name="personality" min="0" max="100" required class="input"></label>
+                            <label>Industry Demand (0-100): <input type="number" name="demand" min="0" max="100" required class="input"></label>
                             <button type="submit" class="btn cwi-btn">Calculate CWI</button>
                         </form>
                     </section>
@@ -300,12 +308,13 @@
         e.preventDefault();
         const form = e.target;
         const data = {
-            career: form.career.value,
-            interest: form.interest.value,
-            skill: form.skill.value,
-            academics: form.academics.value,
-            personality: form.personality.value,
-            demand: form.demand.value
+            career: form.career.value.trim(),
+            category: form.category.value,
+            interest: Number(form.interest.value),
+            skill: Number(form.skill.value),
+            academics: Number(form.academics.value),
+            personality: Number(form.personality.value),
+            demand: Number(form.demand.value)
         };
         let result;
         try {

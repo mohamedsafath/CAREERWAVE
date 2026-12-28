@@ -292,12 +292,20 @@ def ask_career_counselor(question, student_context=None, history=None, locked_ca
         return response
 
 def generate_career_insights(career_name):
-    # Generate detailed insights about a specific career.
+    """Generate structured career insights via the shared resilient LLM client."""
     try:
-        api_key = os.getenv("GROQ_API_KEY")
-        if not api_key:
-            return {"error": "Groq API key not configured"}
-        client = Groq(api_key=api_key)
+        api_key = os.getenv("GROQ_API_KEY", "").strip()
+        openai_key = os.getenv("OPENAI_API_KEY", "").strip()
+        if not api_key and not openai_key:
+            return {
+                "career": career_name,
+                "insights": (
+                    f"Offline Career Overview for {career_name}: "
+                    "External AI insights are disabled in offline mode. "
+                    "Review core skills, entrance exams, and portfolio projects on the Recommendations page."
+                ),
+                "source": "OFFLINE_FALLBACK",
+            }
         prompt = (
             f"Provide comprehensive career insights for: {career_name}\n\n"
             "Include:\n"
@@ -308,19 +316,18 @@ def generate_career_insights(career_name):
             "5. Required Skills - Technical and soft skills\n"
             "6. Challenges - Common difficulties in this career\n"
         )
-        message = client.chat.completions.create(
-            model="llama-3.3-70b-versatile",
+        ai_response = call_llm(
+            prompt=prompt,
+            system_prompt="You are an expert AI career counselor.",
             max_tokens=1000,
-            messages=[
-                {"role": "user", "content": prompt}
-            ]
         )
-        ai_response = message.choices[0].message.content
         return {
             "career": career_name,
-            "insights": ai_response
+            "insights": ai_response,
+            "source": "LLM",
         }
     except Exception as e:
+        _logger.warning("generate_career_insights failed: %s", e)
         return {
-            "error": f"Failed to generate career insights: {str(e)}"
+            "error": "Failed to generate career insights."
         }

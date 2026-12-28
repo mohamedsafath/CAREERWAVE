@@ -19,34 +19,16 @@ try:
 except ImportError:
     log_guardrail_event = None
 
-from services.ml_recommender import predict_role_with_confidence
+from services.career_contracts import (
+    CANONICAL_CATEGORIES as _VALID_CATEGORIES,
+    CATEGORY_WHITELIST as _CATEGORY_WHITELIST,
+    is_career_allowed_for_category,
+    normalize_career_name,
+    normalize_category,
+)
+from services.ml_recommender import experimental_ml_enabled, predict_role_with_confidence
 from services.recommender import generate_recommendations
 from services.survey_engine import calculate_score
-
-_VALID_CATEGORIES = ("STEM", "CREATIVE", "FINANCE", "MEDICAL")
-
-# Category guardrails against ML collapse (e.g., Media dominating all inputs)
-_CATEGORY_WHITELIST = {
-    "STEM": {
-        "Data Scientist", "AI Engineer", "Engineer", "IT Professional", "Research Assistant",
-        "IT Support", "Technical Assistant", "Biotechnologist", "Architect", "Doctor", "Pharmacist",
-        "Nurse", "Lab Technician",
-    },
-    "CREATIVE": {
-        "Creative Director", "Lead Designer", "Artist", "Designer", "Content Creator", "Animator",
-        "Junior Designer", "Illustrator", "Crafts Assistant", "Graphic Designer", "Media", "Journalist",
-        "Filmmaker", "Musician", "Photographer", "Fashion Designer", "Interior Designer", "Actor / Performer",
-    },
-    "FINANCE": {
-        "Investment Banker", "Financial Analyst", "Chartered Accountant", "Accountant", "Business Analyst",
-        "Auditor", "Accounts Assistant", "Clerk", "Teller", "Business", "Entrepreneur", "Economist",
-        "Insurance Professional", "Tax Consultant", "Banker",
-    },
-    "MEDICAL": {
-        "Doctor", "Surgeon", "Medical Researcher", "Physiotherapist", "Paramedic", "Nurse",
-        "Pharmacist", "Lab Technician", "Biotechnologist",
-    },
-}
 
 
 class DecisionConfig:
@@ -68,12 +50,7 @@ class DecisionConfig:
 
 
 def _norm_category(raw: Any) -> str:
-    cat = str(raw or "STEM").upper()
-    if cat == "ARTS":
-        return "CREATIVE"
-    if cat not in _VALID_CATEGORIES:
-        return "STEM"
-    return cat
+    return normalize_category(raw, allow_fallback=True, default="STEM")
 
 
 def _norm_answers(raw: Any) -> list[float]:
@@ -106,10 +83,7 @@ def _safe_score_01(raw: Any, default: float = 0.55) -> float:
 
 
 def _career_allowed_for_category(career: str, category: str) -> bool:
-    allowed = _CATEGORY_WHITELIST.get(category, set())
-    if not allowed:
-        return True
-    return career in allowed
+    return is_career_allowed_for_category(career, category)
 
 
 def _fit_to_confidence_level(fit_score: float) -> str:
@@ -257,6 +231,7 @@ def _compute_bundle_cached(
     locked_career: str,
     fit_score_raw: float | None,
     cwi_score_raw: float | None,
+    experimental_ml: bool = False,
 ) -> dict[str, Any]:
     answers = list(answers_key)
 
@@ -268,9 +243,14 @@ def _compute_bundle_cached(
         rule_careers = []
     rule_top = (rule_careers[0] if rule_careers else "Career Exploration").strip()
 
-    ml_top, ml_conf = predict_role_with_confidence(answers[:5], category=category, score=score_data.get("score"))
-    if not isinstance(ml_top, str):
-        ml_top = "Unknown"
+    if experimental_ml and category != "MEDICAL":
+        ml_top, ml_conf = predict_role_with_confidence(answers[:5], category=category, score=score_data.get("score"))
+        if not isinstance(ml_top, str):
+            ml_top = "Unknown"
+        else:
+            ml_top = normalize_career_name(ml_top) if ml_top != "Unknown" else "Unknown"
+    else:
+        ml_top, ml_conf = "Unknown", 0.0
 
     survey_strength = max(0.0, min(1.0, (float(score_data.get("score", 3.0)) - 1.0) / 4.0))
 
@@ -289,33 +269,20 @@ def _compute_bundle_cached(
         source = "CONTEXT"
         confidence = max(0.7, survey_strength)
         reasoning = "Using previously selected target career from user context for consistency."
-    elif ml_top != "Unknown" and rule_top and ml_top.lower() == rule_top.lower():
+    elif experimental_ml and ml_top != "Unknown" and rule_top and ml_top.lower() == rule_top.lower():
         final_career = ml_top
         source = "HYBRID"
         confidence = max(0.82, survey_strength, ml_conf)
-        reasoning = "ML and rule-based engines agree on the same career."
-    elif ml_top != "Unknown" and rule_top and ml_top.lower() != rule_top.lower():
-        # Conflict policy with explicit thresholds.
-        if ml_conf >= DecisionConfig.ML_STRONG_CONF and survey_strength >= DecisionConfig.SURVEY_STRONG:
-            final_career = ml_top
-            source = "HYBRID"
-            confidence = max(0.75, ml_conf, survey_strength)
-            reasoning = "Conflict detected; ML selected due to high model confidence and strong survey signal."
-        elif ml_conf >= DecisionConfig.ML_MIN_CONF and survey_strength < DecisionConfig.SURVEY_STRONG:
-            final_career = ml_top
-            source = "HYBRID"
-            confidence = max(0.66, ml_conf)
-            reasoning = "Conflict detected; ML selected because survey signal is not strong enough."
-        else:
-            final_career = rule_top
-            source = "RULE"
-            confidence = max(0.68, survey_strength)
-            reasoning = "Conflict detected; rule engine selected because ML confidence was below threshold."
-    elif ml_top != "Unknown" and ml_conf >= DecisionConfig.ML_MIN_CONF:
-        final_career = ml_top
-        source = "ML"
-        confidence = max(0.65, ml_conf, survey_strength)
-        reasoning = "Using ML prediction because confidence is above threshold."
+        reasoning = "Experimental ML and rule-based engines agree on the same career."
+    elif experimental_ml and ml_top != "Unknown" and rule_top and ml_top.lower() != rule_top.lower():
+        # Unvalidated experimental ML must not override authoritative rule-based guidance.
+        final_career = rule_top
+        source = "RULE"
+        confidence = max(0.68, survey_strength)
+        reasoning = (
+            "Rule-based engine selected as authoritative source; experimental ML suggestion "
+            f"('{ml_top}') is informational only until validated on held-out data."
+        )
     else:
         final_career = rule_top
         source = "RULE"
@@ -409,11 +376,16 @@ def _compute_bundle_cached(
     if alternative_careers:
         recommendation["alternative_careers"] = alternative_careers[:3]
 
+    recommendation["ml_experimental"] = bool(experimental_ml and category != "MEDICAL")
     return {
         "recommendation": recommendation,
         "score_data": score_data,
         "rule_recommendations": rule_rec,
-        "ml": {"career": ml_top, "confidence": round(float(ml_conf), 3)},
+        "ml": {
+            "career": ml_top,
+            "confidence": round(float(ml_conf), 3),
+            "eligible": bool(experimental_ml and category != "MEDICAL"),
+        },
     }
 
 
@@ -439,7 +411,14 @@ def get_recommendation_bundle(user_data: dict[str, Any] | None) -> dict[str, Any
         except Exception:
             cwi_raw_float = None
 
-    return _compute_bundle_cached(category, tuple(answers), locked_career, fit_raw_float, cwi_raw_float)
+    return _compute_bundle_cached(
+        category,
+        tuple(answers),
+        locked_career,
+        fit_raw_float,
+        cwi_raw_float,
+        experimental_ml_enabled(),
+    )
 
 
 def get_final_recommendation(user_data: dict[str, Any] | None) -> dict[str, Any]:

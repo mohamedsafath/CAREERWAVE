@@ -1,19 +1,20 @@
 import logging
+import os
+from services.career_contracts import normalize_category as _canonical_category
+
 _logger = logging.getLogger(__name__)
+_RF_MISSING_LOGGED = False
+
 
 def calculate_score(category: str, answers: list):
+    global _RF_MISSING_LOGGED
     _logger.debug("User answers: %s", answers)
     # Fallback for empty or invalid answers
     if not answers or not isinstance(answers, list) or not all(isinstance(x, (int, float)) for x in answers):
         answers = [3] * 10
 
     def normalize_category(value: str) -> str:
-        key = (value or "STEM").upper()
-        if key == "ARTS":
-            return "CREATIVE"
-        if key not in ("STEM", "CREATIVE", "FINANCE", "MEDICAL"):
-            return "STEM"
-        return key
+        return _canonical_category(value, allow_fallback=True, default="STEM")
 
     def get_category_weights(cat_key: str):
         # 10 weights (one per survey question), sum = 1.0
@@ -34,29 +35,30 @@ def calculate_score(category: str, answers: list):
     category_weights = get_category_weights(cat_key)
     weighted_score = sum(w * s for w, s in zip(category_weights, ten_answers))
 
-    # Also keep the first 5 for the RF model (trained on 5 features)
+    # Also keep the first 5 for optional RF scoring when the artifact exists
     five_answers = ten_answers[:5]
 
-    # Try category-aware Random Forest model for score prediction
+    score = weighted_score
     try:
-        import pandas as pd
-        from .rf_fit_score import load_random_forest
-
-        rf = load_random_forest()
-        input_frame = pd.DataFrame([
-            {
+        from .rf_fit_score import MODEL_PATH as _RF_MODEL_PATH, load_random_forest
+        if os.path.exists(_RF_MODEL_PATH):
+            import pandas as pd
+            rf = load_random_forest()
+            input_frame = pd.DataFrame([{
                 "category": cat_key,
                 "q1": five_answers[0],
                 "q2": five_answers[1],
                 "q3": five_answers[2],
                 "q4": five_answers[3],
-                "q5": five_answers[4]
-            }
-        ])
-        model_score = float(rf.predict(input_frame)[0])
-        score = (0.7 * model_score) + (0.3 * weighted_score)
+                "q5": five_answers[4],
+            }])
+            model_score = float(rf.predict(input_frame)[0])
+            score = (0.7 * model_score) + (0.3 * weighted_score)
+        elif not _RF_MISSING_LOGGED:
+            _logger.info("[RF Score] Optional RF pipeline absent at %s; using deterministic weighted score.", _RF_MODEL_PATH)
+            _RF_MISSING_LOGGED = True
     except Exception as e:
-        _logger.warning("[RF Score] Error: %s", e)
+        _logger.warning("[RF Score] Fallback to deterministic weighted score: %s", e)
         score = weighted_score
 
     score = max(1.0, min(5.0, score))
