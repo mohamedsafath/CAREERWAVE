@@ -1,0 +1,57 @@
+# CareerWave Production-Readiness Roadmap
+
+- **Owner:** Mohamed Safath
+- **Development Branch:** `careerwave/production-readiness`
+- **Production Branch:** `main` (protected; never merge without owner approval)
+- **Baseline:** `fc4a85f148a284122a958b35e9f059dfe9f6b612` (`main`)
+
+---
+
+## Phase 1: Project Setup and Verification — COMPLETE (Pending Final Sign-Off)
+- [x] **Task 1:** Inspect local workspace, `~/Desktop/CAREERWAVE.zip`, `~/Desktop/CareerWave_Models.zip`, `~/Downloads/CareerWave_Phase1_and_Model_Recovery.patch`, and remote GitHub refs.
+- [x] **Task 2:** Clone repository, check out `careerwave/production-readiness`, validate & apply Phase 1 patch, commit (`2bc4b0a`), and push to GitHub while keeping `main` untouched.
+- [x] **Task 3:** Create isolated `.venv`, install pinned dependencies (`requirements.txt` + `pytest==9.2.0`), restore 6 checksum-verified `.pkl` models via `scripts/restore_models.py`, run `compileall`, Gunicorn `--check-config`, and all 31 offline regression tests, and initialize `docs/roadmap.md` and `docs/development-log.md`.
+
+## Phase 2: Machine Learning and Dataset Recovery — NEXT
+- [ ] Search original backup (`~/Desktop/CAREERWAVE.zip`) for any remaining training scripts, model schemas, or references (note: no `.csv`/`.xlsx` datasets were found outside `Lib/site-packages/`).
+- [ ] Inspect model schemas, preprocessing pipelines, and label encoders for all recovered artifacts.
+- [ ] Restore and validate career recommendations and CWI predictions; align survey inputs and 42-feature vs 5-feature expectations.
+- [ ] Rebuild missing training pipelines (including Random Forest CWI) with clearly labeled synthetic/de-identified data where originals are absent.
+- [ ] Evaluate accuracy, precision, recall, and F1-score on held-out data.
+- [ ] Restore dashboard analytics using verified data and assess recommendation fairness.
+
+## Phase 3: Backend Completion
+- [ ] Audit and repair all Flask endpoints (`CAREERWAVEE/CW/api/`).
+- [ ] Implement secure authentication and email-based password recovery (OTP never returned to client, expiry, one-time use, rate limits, session revocation).
+- [ ] Improve session management, input validation, and authorization on student records.
+- [ ] Complete Groq AI integration and Scout chatbot functionality with timeouts and explicit fallback states.
+- [ ] Improve PDF reports (`fpdf2` deprecation cleanup + layout), career mind maps, and personalized recommendations.
+- [ ] Protect student information and prevent API abuse.
+
+## Phase 4: Frontend Completion
+- [ ] Audit every existing page and feature.
+- [ ] Improve outdated UI components while preserving CareerWave identity.
+- [ ] Implement responsive layouts (desktop, tablet, mobile) and fix broken navigation/integration.
+- [ ] Add loading, empty, success, and error states; improve accessibility.
+- [ ] Verify all user journeys via browser testing.
+
+## Phase 5: Database and Infrastructure
+- [ ] Evaluate SQLite vs PostgreSQL for production; implement durable storage and migrations.
+- [ ] Improve background tasks, caching, and concurrency.
+- [ ] Configure structured logging and readiness/liveness health checks.
+- [ ] Implement database backup/restore procedures and Docker/Docker Compose setup.
+
+## Phase 6: Testing and Security
+- [ ] Implement comprehensive unit, integration, and end-to-end tests.
+- [ ] Perform dependency vulnerability checks.
+- [ ] Audit authentication, authorization, SQL injection, XSS, and CSRF protections.
+- [ ] Perform controlled load testing (`locustfile.py`) and fix issues.
+
+## Phase 7: CI/CD and Deployment
+- [ ] Verify GitHub Actions CI (`ubuntu-latest`) on `careerwave/production-readiness`.
+- [ ] Deploy to a free-tier staging environment first, configure env vars securely, and verify persistence.
+- [ ] Complete production deployment only after staging verification and owner approval.
+
+## Phase 8: Portfolio Readiness
+- [ ] Update `README.md`, architecture diagrams, API/install/deployment docs, and verified model metrics.
+- [ ] Add screenshots, live staging/demo URL, and resume/portfolio/LinkedIn summary.
