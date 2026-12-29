@@ -74,10 +74,10 @@
       <a href="profile.html">Profile</a>
     </div>
     <div id="profile_icon_container">
-      <img id="profile_icon" src="https://cdn-icons-png.flaticon.com/512/149/149071.png" alt="Profile" />
+      <img id="profile_icon" src="profile-avatar.svg" alt="Profile" />
       <div id="profile_dropdown">
         <div style="text-align:center;margin-bottom:12px;">
-          <img src="https://cdn-icons-png.flaticon.com/512/149/149071.png" alt="" style="width:52px;height:52px;border-radius:50%;border:2px solid #6a5af9;margin-bottom:6px;">
+          <img src="profile-avatar.svg" alt="" style="width:52px;height:52px;border-radius:50%;border:2px solid #6a5af9;margin-bottom:6px;">
           <div id="dropdown_name" style="font-weight:700;font-size:1.05rem;color:#fff;"></div>
           <div id="dropdown_email" style="font-size:0.88rem;color:#9ca3af;margin-top:2px;"></div>
         </div>
@@ -170,7 +170,7 @@
       </div>
     </div>
   </div>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script>
     const profileIcon = document.getElementById('profile_icon');
     const profileDropdown = document.getElementById('profile_dropdown');
@@ -344,6 +344,8 @@
       if (lastDoc) {
         const name = (resumeData.name || 'Resume').replace(/[^a-zA-Z0-9]+/g, '_');
         lastDoc.save(name + '_Resume.pdf');
+      } else if (typeof window.jspdf === 'undefined') {
+        window.print();
       } else {
         alert('Please complete the form and click Finish & Preview first.');
       }

@@ -6,7 +6,7 @@
   <title>Data Dashboard - CareerWave</title>
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="theme-common.css?v=20261229ds1">
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
     .dashboard-container {
       max-width: 1300px;
@@ -241,10 +241,10 @@
       <a href="profile.html">Profile</a>
     </div>
     <div id="profile_icon_container">
-      <img id="profile_icon" src="https://cdn-icons-png.flaticon.com/512/149/149071.png" alt="Profile" />
+      <img id="profile_icon" src="profile-avatar.svg" alt="Profile" />
       <div id="profile_dropdown">
         <div style="text-align:center;margin-bottom:12px;">
-          <img src="https://cdn-icons-png.flaticon.com/512/149/149071.png" alt="" style="width:52px;height:52px;border-radius:50%;border:2px solid #6a5af9;margin-bottom:6px;">
+          <img src="profile-avatar.svg" alt="" style="width:52px;height:52px;border-radius:50%;border:2px solid #6a5af9;margin-bottom:6px;">
           <div id="dropdown_name" style="font-weight:700;font-size:1.05rem;color:#fff;"></div>
           <div id="dropdown_email" style="font-size:0.88rem;color:#9ca3af;margin-top:2px;"></div>
         </div>
@@ -263,10 +263,10 @@
       <div class="dashboard-title" style="margin-bottom: 0;">📊 Data Analytics Dashboard</div>
       <button id="dataRefreshBtn" onclick="loadDashboardData(true)" style="padding: 10px 18px; border-radius: 8px; border: none; background: linear-gradient(135deg, #667eea, #764ba2); color: #fff; font-weight: bold; cursor: pointer;">🔄 Refresh Now</button>
     </div>
-    <div class="dashboard-subtitle">Career Distribution & Insights from Master Dataset</div>
+    <div class="dashboard-subtitle">Career Distribution &amp; Insights (<span id="dashProvenance">SYNTHETIC_DEMO_AGGREGATE</span> — Demonstration Data Only)</div>
 
-    <div id="loadingMessage" class="loading">Loading data...</div>
-    <div id="errorMessage" class="error hidden-container"></div>
+    <div id="loadingMessage" class="loading" role="status" aria-live="polite">Loading data...</div>
+    <div id="errorMessage" class="error hidden-container" role="alert" aria-live="polite"></div>
 
     <!-- Stats Cards -->
     <div id="statsContainer" class="hidden-container">
@@ -299,6 +299,7 @@
           <div class="chart-container chart-container-tall">
             <canvas id="careerLine"></canvas>
           </div>
+          <div id="dashboardTableFallback" class="cw-table-wrap" style="margin-top:16px;"></div>
         </div>
       </div>
     </div>
@@ -352,71 +353,98 @@
     let lineChart;
 
     async function loadDashboardData(force = false) {
+      const loadingEl = document.getElementById('loadingMessage');
+      const errEl = document.getElementById('errorMessage');
+      loadingEl.classList.remove('hidden-container');
+      errEl.classList.add('hidden-container');
       try {
         const url = force ? '/api/master-dashboard?force_refresh=true' : '/api/master-dashboard';
-        const response = await fetch(url);
-        
+        const response = await fetch(url, { credentials: 'include' });
         const data = await response.json();
-        
-        if (!response.ok) {
-          throw new Error(data.error || 'Failed to load dashboard data');
-        }
-        
-        // Update stats
-        document.getElementById('totalRecords').textContent = data.total_records.toLocaleString();
-        document.getElementById('uniqueCareers').textContent = data.total_careers;
-        document.getElementById('topCareer').textContent = data.career_labels[0] || 'N/A';
 
-        // Show stats and charts containers
-        document.getElementById('loadingMessage').classList.add('hidden-container');
+        if (!response.ok) {
+          const msg = typeof cwExtractErrorMessage === 'function'
+            ? cwExtractErrorMessage(data, 'Failed to load dashboard data')
+            : (data.error || 'Failed to load dashboard data');
+          throw new Error(msg);
+        }
+
+        // Update stats & provenance badge
+        const provEl = document.getElementById('dashProvenance');
+        if (provEl && data.provenance) provEl.textContent = String(data.provenance);
+        document.getElementById('totalRecords').textContent = (data.total_records || 0).toLocaleString();
+        document.getElementById('uniqueCareers').textContent = data.total_careers || 0;
+        document.getElementById('topCareer').textContent = (data.career_labels && data.career_labels[0]) || 'N/A';
+
+        loadingEl.classList.add('hidden-container');
         document.getElementById('statsContainer').classList.remove('hidden-container');
         document.getElementById('chartsContainer').classList.remove('hidden-container');
 
-        // Create Line Chart
-        const lineCtx = document.getElementById('careerLine').getContext('2d');
-        if (lineChart) lineChart.destroy();
-        lineChart = new Chart(lineCtx, {
-          type: 'line',
-          data: {
-            labels: data.line_labels,
-            datasets: [{
-              label: 'Trend Value',
-              data: data.line_data,
-              borderColor: '#667eea',
-              backgroundColor: 'rgba(102, 126, 234, 0.1)',
-              borderWidth: 3,
-              fill: true,
-              tension: 0.4,
-              pointRadius: 5,
-              pointBackgroundColor: '#667eea',
-              pointBorderColor: '#fff',
-              pointBorderWidth: 2,
-              pointHoverRadius: 7
-            }]
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-              legend: { display: true, position: 'top' }
+        // Accessible tabular summary (always available, especially when Chart.js CDN is blocked)
+        const tableWrap = document.getElementById('dashboardTableFallback');
+        if (tableWrap && Array.isArray(data.line_labels) && Array.isArray(data.line_data)) {
+          const esc = typeof cwEscapeHtml === 'function' ? cwEscapeHtml : (s => String(s || ''));
+          const rows = data.line_labels.map((lbl, idx) =>
+            `<tr><td style="padding:6px 10px;border-bottom:1px solid #e5e7eb;color:#111;">${esc(lbl)}</td><td style="padding:6px 10px;border-bottom:1px solid #e5e7eb;color:#111;text-align:right;">${esc(data.line_data[idx])}</td></tr>`
+          ).join('');
+          tableWrap.innerHTML = `<table aria-label="Career trends summary table" style="width:100%;border-collapse:collapse;font-size:0.9rem;"><thead><tr><th style="text-align:left;padding:6px 10px;border-bottom:2px solid #cbd5e1;color:#111;">Career / Metric</th><th style="text-align:right;padding:6px 10px;border-bottom:2px solid #cbd5e1;color:#111;">Value</th></tr></thead><tbody>${rows}</tbody></table>`;
+        }
+
+        // Create Line Chart only if Chart.js CDN loaded cleanly
+        const canvasEl = document.getElementById('careerLine');
+        if (typeof Chart !== 'undefined' && canvasEl) {
+          const lineCtx = canvasEl.getContext('2d');
+          if (lineChart) lineChart.destroy();
+          lineChart = new Chart(lineCtx, {
+            type: 'line',
+            data: {
+              labels: data.line_labels,
+              datasets: [{
+                label: 'Trend Value',
+                data: data.line_data,
+                borderColor: '#667eea',
+                backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                borderWidth: 3,
+                fill: true,
+                tension: 0.4,
+                pointRadius: 5,
+                pointBackgroundColor: '#667eea',
+                pointBorderColor: '#fff',
+                pointBorderWidth: 2,
+                pointHoverRadius: 7
+              }]
             },
-            scales: {
-              y: {
-                beginAtZero: true,
-                grid: { display: true, color: '#f0f0f0' }
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+                legend: { display: true, position: 'top' }
               },
-              x: {
-                grid: { display: false }
+              scales: {
+                y: {
+                  beginAtZero: true,
+                  grid: { display: true, color: '#f0f0f0' }
+                },
+                x: {
+                  grid: { display: false }
+                }
               }
             }
-          }
-        });
-
+          });
+        } else if (canvasEl && canvasEl.parentElement) {
+          canvasEl.style.display = 'none';
+        }
       } catch (error) {
         console.error('Error loading dashboard:', error);
-        document.getElementById('loadingMessage').classList.add('hidden-container');
-        document.getElementById('errorMessage').classList.remove('hidden-container');
-        document.getElementById('errorMessage').textContent = 'Error loading dashboard data: ' + error.message;
+        loadingEl.classList.add('hidden-container');
+        errEl.classList.remove('hidden-container');
+        errEl.textContent = 'Error loading dashboard data: ' + error.message + ' ';
+        const retryBtn = document.createElement('button');
+        retryBtn.type = 'button';
+        retryBtn.className = 'cw-btn cw-btn-secondary';
+        retryBtn.textContent = 'Retry';
+        retryBtn.onclick = function () { loadDashboardData(true); };
+        errEl.appendChild(retryBtn);
       }
     }
 

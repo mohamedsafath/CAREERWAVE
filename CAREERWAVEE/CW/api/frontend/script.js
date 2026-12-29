@@ -493,33 +493,55 @@ if (_scoutSendBtn) {
     });
 }
 
+let _scoutInFlight = false;
+
+if (chatBox && !chatBox.children.length) {
+    const emptyHint = document.createElement('div');
+    emptyHint.className = 'cw-empty';
+    emptyHint.id = 'scoutEmptyState';
+    emptyHint.textContent = 'Ask Scout AI about career paths, required skills, exams, or study plans.';
+    chatBox.appendChild(emptyHint);
+}
+
 async function scoutSendMessage() {
+    if (_scoutInFlight) return;
     const message = userInput.value.trim();
     if (!message) return;
+    const emptyEl = document.getElementById('scoutEmptyState');
+    if (emptyEl) emptyEl.remove();
+
+    _scoutInFlight = true;
+    cwSetLoading(sendBtn, true, 'Sending...');
     addMessage(message, 'user');
     userInput.value = '';
     showThinkingBubble();
-  const _scoutHdrs = { 'Content-Type': 'application/json', 'Accept': 'text/event-stream' };
-  const _scoutCsrf = await cwGetCsrfToken();
-  if (_scoutCsrf) _scoutHdrs['X-CSRF-Token'] = _scoutCsrf;
 
-  fetch('/api/scout?stream=1', {
-        method: 'POST',
-        credentials: 'include',
-        headers: _scoutHdrs,
-        body: JSON.stringify({ message })
-    })
-    .then(async (response) => {
+    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timer = controller ? setTimeout(() => controller.abort(), 25000) : null;
+
+    try {
+        const _scoutHdrs = { 'Content-Type': 'application/json', 'Accept': 'text/event-stream' };
+        const _scoutCsrf = await cwGetCsrfToken();
+        if (_scoutCsrf) _scoutHdrs['X-CSRF-Token'] = _scoutCsrf;
+
+        const response = await fetch('/api/scout?stream=1', {
+            method: 'POST',
+            credentials: 'include',
+            headers: _scoutHdrs,
+            signal: controller ? controller.signal : undefined,
+            body: JSON.stringify({ message })
+        });
         removeThinkingBubble();
+        if (handleAuthError(response)) return;
         if (!response.ok) {
             const errData = await response.json().catch(() => ({ message: 'Request failed' }));
-            const errMsg = (errData.error && errData.error.message) || errData.message || (typeof errData.error === 'string' ? errData.error : 'Request failed');
+            const errMsg = cwExtractErrorMessage(errData, 'Request failed');
             addMessage(`Error: ${errMsg}`, 'ai');
             return;
         }
 
         const contentType = response.headers.get('content-type') || '';
-        if (contentType.includes('text/event-stream')) {
+        if (contentType.includes('text/event-stream') && response.body) {
             const reader = response.body.getReader();
             const decoder = new TextDecoder('utf-8');
             const aiBubble = addMessage('', 'ai');
@@ -536,7 +558,7 @@ async function scoutSendMessage() {
                             const payload = JSON.parse(line.slice(6));
                             if (payload.chunk) {
                                 fullText += payload.chunk;
-                                aiBubble.innerHTML = renderMarkdown(fullText);
+                                if (aiBubble) aiBubble.innerHTML = renderMarkdown(fullText);
                             }
                         } catch (e) {}
                     }
@@ -546,18 +568,21 @@ async function scoutSendMessage() {
             const data = await response.json();
             if (data.reply) {
                 addMessage(data.reply, 'ai');
-            } else if (data.error) {
-                addMessage(`Error: ${data.error}`, 'ai');
             } else {
-                addMessage("Unknown error occurred.", 'ai');
+                addMessage(`Error: ${cwExtractErrorMessage(data, 'Unknown error occurred.')}`, 'ai');
             }
         }
-    })
-    .catch((error) => {
-        console.error('🔥 Frontend Error:', error);
+    } catch (error) {
         removeThinkingBubble();
-        addMessage(`Error: ${error}`, 'ai');
-    });
+        const msg = (error && error.name === 'AbortError')
+            ? 'Request timed out. Please try again.'
+            : 'Unable to reach Scout right now. Please try again.';
+        addMessage(`Error: ${msg}`, 'ai');
+    } finally {
+        if (timer) clearTimeout(timer);
+        _scoutInFlight = false;
+        cwSetLoading(sendBtn, false);
+    }
 }
 
 function renderMarkdown(text) {
