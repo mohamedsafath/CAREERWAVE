@@ -1112,9 +1112,6 @@ def predict_cwi():
 
 @app.route("/api/cwi", methods=["POST"])
 def cwi_score():
-    if cwi_model is None:
-        logger.error("CWI model is None")
-        return jsonify({"error": "CWI model unavailable. Install the validated model artifacts."}), 503
     payload = request.get_json(silent=True) or {}
     if not isinstance(payload, dict) or not payload:
         return jsonify({"error": "Request payload is required."}), 400
@@ -1151,6 +1148,8 @@ def cwi_score():
 
         use_ml = experimental_ml_enabled() and canonical_cat in ("STEM", "CREATIVE", "FINANCE")
         if use_ml:
+            if cwi_model is None:
+                return jsonify({"error": "CWI model unavailable for experimental ML mode."}), 503
             cat_for_model = {"STEM": "STEM", "CREATIVE": "Creative", "FINANCE": "Finance"}[canonical_cat]
             df = pd.DataFrame([{
                 "category": cat_for_model,

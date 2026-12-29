@@ -66,6 +66,7 @@ __MACOSX/
 search_results.json
 audit_output.txt
 full_audit_report.json
+artifacts/
 
 # macOS
 .DS_Store

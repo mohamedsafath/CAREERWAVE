@@ -29,8 +29,20 @@ def test_health_and_frontend(client):
 def test_unavailable_cwi_model_returns_503(client, monkeypatch):
     import app as module
     monkeypatch.setattr(module, "cwi_model", None)
-    assert client.post("/api/cwi", json={"career": "STEM"}).status_code == 503
+    monkeypatch.delenv("CAREERWAVE_EXPERIMENTAL_ML", raising=False)
     assert client.post("/api/predict-cwi", json={"category": "STEM"}).status_code == 503
+    # Deterministic /api/cwi remains available without optional ML model
+    det = client.post("/api/cwi", json={
+        "career": "Data Scientist",
+        "category": "STEM",
+        "interest": 80,
+        "skill": 75,
+        "academics": 85,
+        "personality": 80,
+        "demand": 75,
+    })
+    assert det.status_code == 200
+    assert det.json["scoring_method"] == "deterministic"
 
 def test_recovery_disabled_without_secure_delivery(client):
     for email in ("existing@example.invalid", "unknown@example.invalid"):

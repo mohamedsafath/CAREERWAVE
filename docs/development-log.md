@@ -63,3 +63,12 @@ Chronological record of verified engineering milestones, environment checks, and
 - Removed dead import-time `grade_model` loading in `recommender.py`, avoided noisy missing-RF loads in `survey_engine.py` and `career_fit_score.py`, and routed `generate_career_insights()` through `llm_client.call_llm` with offline fallback.
 - Added `CAREERWAVEE/tests/test_inference_contracts.py` (14 new tests); full offline suite passed (`48 passed, 13 warnings`).
 - Published `docs/INFERENCE_CONTRACTS.md`, `docs/ML_GUARDRAILS.md`, and `docs/CWI_SCORING_CONTRACT.md`.
+
+## 2026-12-28 — Phase 2, Task 4: Reproducible ML Training & Evaluation Infrastructure
+- Built `CAREERWAVEE/CW/api/ml/` (`feature_schema.py`, `dataset_validation.py`, `data_preparation.py`, `splitting.py`, `training.py`, `evaluation.py`, `registry.py`) and `configs/training_config.json`.
+- Added CLI tools: `scripts/generate_training_data.py`, `scripts/validate_training_data.py`, `scripts/train_models.py`, `scripts/evaluate_models.py`.
+- Replaced `retrain_pipeline.py` (removed copy-only v2 logic and hardcoded `accuracy: 0.935`) with genuine validation, `StratifiedGroupKFold` splitting, candidate training, and promotion-gated registration.
+- Updated `model_registry.json` (`career_model` v1/v2 `retired`, `rf_cwi_pipeline` `unavailable`, `xgb_cwi_pipeline` and `xgb_recommendation_10000` `legacy_unvalidated`).
+- Fixed `/api/cwi` so deterministic CWI scoring remains available (`200 OK`) even when optional `cwi_model` is `None`.
+- Added `CAREERWAVEE/tests/test_ml_pipeline.py` (6 tests) and updated `.github/workflows/ci.yml`.
+- Published `docs/TRAINING_DATA_SCHEMA.md`, `docs/TRAINING_PIPELINE.md`, `docs/MODEL_EVALUATION_PROTOCOL.md`, `docs/MODEL_REGISTRY.md`, and `docs/ML_FAIRNESS_AND_LIMITATIONS.md`.

@@ -1,19 +1,24 @@
 {
   "career_model": {
-    "active_version": "v1",
+    "active_version": null,
+    "status": "retired",
     "versions": {
       "v1": {
         "path": "models/career_model/v1/career_model.pkl",
-        "training_date": "2026-03-15",
-        "training_data_size": 10000,
-        "accuracy": 0.92,
-        "active": true
+        "sha256": "659d208a84822b8eb9f8a02c2cc1e5a9fd3add093278f0450223149e76ba85c6",
+        "feature_schema_version": "legacy.42_feature_demographic",
+        "dataset_provenance": "missing_overwritten_master_dataset",
+        "evaluation_status": "unvalidated",
+        "status": "retired",
+        "limitations": "42-feature schema incompatible with 10-14Q survey; includes demographic attributes; training data absent.",
+        "active": false
       },
       "v2": {
         "path": "models/career_model/v2/career_model.pkl",
-        "training_date": "2026-08-11",
-        "training_data_size": 10500,
-        "accuracy": 0.935,
+        "dataset_provenance": "duplicate_of_v1",
+        "evaluation_status": "unvalidated",
+        "status": "retired",
+        "limitations": "Byte-identical to v1; historical accuracy claim removed.",
         "active": false
       }
     }
@@ -23,22 +28,43 @@
     "versions": {
       "v1": {
         "path": "models/xgb_cwi/v1/xgb_cwi_pipeline.pkl",
-        "training_date": "2026-03-15",
-        "training_data_size": 30000,
-        "accuracy": 0.89,
+        "sha256": "b467ff5d334c451245dc2a91d6ef2fa399979439e5487ab6feca4a62f2cc701b",
+        "algorithm": "XGBRegressor",
+        "feature_schema_version": "legacy.cwi_11_feature",
+        "dataset_provenance": "SYNTHETIC_FORMULA_CWI_30000",
+        "evaluation_status": "legacy_unvalidated",
+        "status": "legacy_unvalidated",
+        "limitations": "Trained on synthetic formula-generated CWI without Medical category; disabled by default in /api/cwi.",
         "active": true
       }
     }
   },
+  "xgb_recommendation_10000": {
+    "active_version": null,
+    "versions": {
+      "v1": {
+        "path": "services/xgb_recommendation_10000_model.pkl",
+        "sha256": "7c280c25ff405177e186e81e63e826f0fca240fb40a73590f5410068437719ac",
+        "algorithm": "XGBClassifier",
+        "feature_schema_version": "legacy.survey_7_feature_with_score",
+        "dataset_provenance": "SYNTHETIC_DUPLICATED_LEAKY_20000",
+        "evaluation_status": "legacy_unvalidated",
+        "status": "legacy_unvalidated",
+        "limitations": "Training data has 94.67% exact duplicates, leaky score feature, and no Medical category. Disabled by default.",
+        "active": false
+      }
+    }
+  },
   "rf_cwi_pipeline": {
-    "active_version": "v1",
+    "active_version": null,
+    "status": "unavailable",
     "versions": {
       "v1": {
         "path": "models/rf_cwi/v1/rf_cwi_pipeline.pkl",
-        "training_date": "2026-03-15",
-        "training_data_size": 30000,
-        "accuracy": 0.88,
-        "active": true
+        "evaluation_status": "unavailable",
+        "status": "unavailable",
+        "limitations": "Artifact missing; deterministic weighted CWI scoring is authoritative.",
+        "active": false
       }
     }
   }
