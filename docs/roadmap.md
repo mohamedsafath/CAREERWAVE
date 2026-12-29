@@ -19,8 +19,17 @@
 - [x] **Task 4:** Build reproducible ML training & evaluation infrastructure (`CAREERWAVEE/CW/api/ml/`, `configs/training_config.json`, `scripts/generate_training_data.py`, `validate_training_data.py`, `train_models.py`, `evaluate_models.py`), replace `retrain_pipeline.py`, upgrade `model_registry.json`, fix deterministic `/api/cwi` availability without optional models, add `test_ml_pipeline.py`, and update CI.
 - [x] **Task 5:** Enforce held-out split-manifest isolation in `evaluate_models.py`, benchmark all 4 classifier candidates on `synthetic_survey_v1.csv` (`logistic_regression` top experimental candidate at `0.9340` held-out accuracy; production promotion blocked), restore `/api/cwi-dashboard` and `/api/master-dashboard` with labeled aggregate demo fixtures, and publish `docs/MODEL_COMPARISON_REPORT.md`, `docs/SYNTHETIC_BENCHMARK.md`, `docs/MODEL_ROBUSTNESS_REPORT.md`, and `docs/DASHBOARD_ANALYTICS_CONTRACTS.md`.
 - [x] **Task 6:** Integrate experimental Logistic Regression safely behind `CAREERWAVE_EXPERIMENTAL_ML=false` with SHA-256 verification (`ml_recommender.py`), `feature_adapter.py`, `explainability.py` (coefficient contributions + abstention/ambiguity), frontend exploratory card (`script.js`), 10-Q comparison (`0.8651` held-out accuracy), GitHub Actions pre-job investigation, and comprehensive tests (`test_experimental_integration.py`).
+- [x] **Task 7:** Complete Phase 2 E2E verification (`test_phase2_e2e.py`), clean-checkout worktree verification (`69 passed, 2 skipped`), leakage-free 10-Q re-evaluation (`0.8612` accuracy), and publish `docs/PHASE2_COMPLETION_REPORT.md`, `docs/ML_END_TO_END_TEST_REPORT.md`, `docs/ML_RELEASE_READINESS_CHECKLIST.md`, `docs/MODEL_SELECTION_DECISION.md`, and `docs/CI_BLOCKERS.md`.
 
 ## Phase 3: Backend Completion — NEXT
+### Mandatory Release Requirements
+- [ ] **Task 1:** Full Flask endpoint inventory & backend audit (`CAREERWAVEE/CW/api/app.py`, `routers/auth.py`, `routers/counselor.py`, `routers/fit_score.py`).
+- [ ] **Task 2:** Authentication, session management, CSRF/XSS/authorization hardening on student records.
+- [ ] **Task 3:** Secure email-based password recovery (hashed OTP, expiry, one-time use, rate limits, session revocation).
+- [ ] **Task 4:** Input validation, consistent JSON error handling, and database integrity checks.
+- [ ] **Task 5:** Backend regression test suite expansion.
+### Optional / Quality Enhancements
+- [ ] **Task 6:** Modernize `pdf_report.py` (`fpdf2` APIs to clear 13 deprecation warnings) and improve Groq/Scout fallback UX & API contract documentation.
 - [ ] Audit and repair all Flask endpoints (`CAREERWAVEE/CW/api/`).
 - [ ] Implement secure authentication and email-based password recovery (OTP never returned to client, expiry, one-time use, rate limits, session revocation).
 - [ ] Improve session management, input validation, and authorization on student records.

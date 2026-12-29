@@ -88,3 +88,9 @@ Chronological record of verified engineering milestones, environment checks, and
 - Investigated GitHub Actions run `52450953713`: `actions/permissions` enabled, but `jobs: []` and `latest_check_runs_count: 0` at `0s` duration indicate an account/repo-level GitHub pre-job rejection requiring owner review in GitHub Billing/Actions settings.
 - Added `CAREERWAVEE/tests/test_experimental_integration.py` and updated `.github/workflows/ci.yml`.
 - Published `docs/EXPERIMENTAL_MODEL_INTEGRATION.md`, `docs/SURVEY_FEATURE_ALIGNMENT.md`, `docs/RECOMMENDATION_EXPLAINABILITY.md`, and `docs/RECOMMENDATION_DISAGREEMENT_ANALYSIS.md`.
+
+## 2026-12-29 — Phase 2, Task 7: End-to-End Verification & Phase 2 Closure
+- Verified 10-Q projection leakage under 14-Q `split_manifest_survey-v1.json` (`420`/`431`/`111` group overlaps); re-evaluated 10-Q `LogisticRegression` on leakage-free 10-Q splits (`17,195` unique rows -> `0.8588` val / `0.8612` held-out test accuracy, `0.8579` macro F1; temporary only, not persisted).
+- Verified clean-checkout deployment in isolated git worktree `/tmp/cw_clean_check` (zero `.pkl`/raw datasets): `compileall`, `gunicorn --check-config`, and `69 passed, 2 skipped` offline tests.
+- Added `CAREERWAVEE/tests/test_phase2_e2e.py` covering all 10 experimental operating modes, confidence boundaries, imputed-feature exclusion, 10-Q/14-Q `/recommend`, and CWI edge cases.
+- Published `docs/PHASE2_COMPLETION_REPORT.md`, `docs/ML_END_TO_END_TEST_REPORT.md`, `docs/ML_RELEASE_READINESS_CHECKLIST.md`, `docs/MODEL_SELECTION_DECISION.md`, and `docs/CI_BLOCKERS.md`, and planned Phase 3 in `docs/roadmap.md`.
