@@ -1,0 +1,8 @@
+# Backend End-to-End Test Report (Phase 3 Closure)
+
+## Verified End-to-End Coverage
+- **Authentication & Multi-Session Lifecycle:** Signup, login, `HttpOnly` `session_token` + `csrf_token` cookies, SHA-256 token digest storage, logout revocation, account deletion cascade + PDF task purge (`test_security_hardening.py`, `test_cascading_delete.py`, `test_privacy.py`).
+- **Authorization & IDOR Prevention:** Cross-user `403` enforcement on `/download/pdf/status/<task_id>`, `/download/pdf/result/<task_id>`, `/fit-score/track-behavior`, `/fit-score/behavioral-insights/<student_id>`, and admin-only `/api/auth/admin/*` routes (`test_security_hardening.py`, `test_phase3_closure.py`).
+- **Password Recovery (`BE-01`):** Disabled by default (`503`), generic non-enumerating `200` acknowledgment with `MockEmailProvider`, concurrent single-use `BEGIN IMMEDIATE` consumption, 72-byte bcrypt validation, and full multi-session revocation (`test_password_recovery.py`).
+- **Input Validation, Errors & DB Integrity:** Malformed JSON (`400`), unsupported media type (`415`), bounded strings (`400`), `/api/scout` `500` on exceptions without raw tracebacks, `PRAGMA integrity_check`, `PRAGMA foreign_key_check`, 5 new indexes verified via `EXPLAIN QUERY PLAN`, and `cleanup_expired_records()` (`test_input_validation.py`, `test_api_error_handling.py`, `test_database_integrity.py`).
+- **PDF Modernization & Scout Resilience:** Zero `fpdf2` `DeprecationWarning`s, multi-page/Unicode/category PDF generation, bounded Groq timeouts, and deterministic offline fallback (`test_pdf_modernization.py`, `test_scout_reliability.py`, `test_api_contracts.py`).

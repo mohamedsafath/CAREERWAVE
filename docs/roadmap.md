@@ -29,7 +29,7 @@
 - [x] **Task 4:** GitHub Actions CI recovery (`52458038105`), input validation (`services/validation.py`), standardized JSON error handling, `/api/scout` `500`-on-error fix, and SQLite connection/index/cleanup improvements (`docs/API_VALIDATION_CONTRACTS.md`, `docs/API_ERROR_HANDLING.md`, `docs/DATABASE_INTEGRITY_IMPROVEMENTS.md`, `docs/DATABASE_MIGRATION_GUIDE.md`).
 - [x] **Task 5:** Backend regression test suite expansion (`test_pdf_modernization.py`, `test_scout_reliability.py`, `test_api_contracts.py`), API reference & OpenAPI spec (`docs/openapi.yaml`, `docs/API_REFERENCE.md`), and `fpdf2` modernization (`BE-07` resolved with zero deprecation warnings).
 ### Optional / Quality Enhancements
-- [x] **Task 6 (merged into Task 5):** Modernized `pdf_report.py` (`fpdf2` APIs, zero warnings) and improved Groq/Scout timeout & fallback reliability (`docs/SCOUT_RELIABILITY.md`).
+- [x] **Task 6 (Closure):** Final backend verification, Phase 3 completion gate, and Phase 4 implementation plan (`tests/test_phase3_closure.py`, `docs/PHASE3_COMPLETION_REPORT.md`, `docs/BACKEND_END_TO_END_TEST_REPORT.md`, `docs/BACKEND_RELEASE_READINESS_CHECKLIST.md`, `docs/PHASE4_IMPLEMENTATION_PLAN.md`).
 - [ ] Audit and repair all Flask endpoints (`CAREERWAVEE/CW/api/`).
 - [ ] Implement secure authentication and email-based password recovery (OTP never returned to client, expiry, one-time use, rate limits, session revocation).
 - [ ] Improve session management, input validation, and authorization on student records.
