@@ -375,11 +375,9 @@
                 document.getElementById('dropdown_email').textContent = localStorage.getItem('userEmail') || '';
                 document.getElementById('dropdown_name').textContent = '';
                 profileDropdown.style.display = 'block';
-                const TOKEN = localStorage.getItem('authToken');
                 try {
                     const res = await fetch('/api/auth/me', {
-                        credentials: 'include',
-                        headers: TOKEN ? { 'Authorization': 'Bearer ' + TOKEN } : {}
+                        credentials: 'include'
                     });
                     const data = await res.json();
                     if (data.success) {

@@ -54,6 +54,13 @@ from database import (
     save_dashboard_snapshot,
     get_latest_dashboard_snapshot,
 )
+from services.security import (
+    apply_security_headers,
+    configure_app_security,
+    enforce_csrf_before_request,
+    get_authenticated_user,
+    require_auth,
+)
 from services.task_manager import submit_background_task, get_task_status, get_task_result
 
 # ─── Simple in-memory TTL cache ───────────────────────────────────────────────
@@ -358,16 +365,27 @@ def _mask_secret(secret):
 logger.info("GROQ_API_KEY status: %s", _mask_secret(os.getenv("GROQ_API_KEY")))
 
 app = Flask(__name__, static_folder=str(FRONTEND_DIR))
+configure_app_security(app)
 CORS(app, origins=[
     "http://localhost:5050",
     "http://127.0.0.1:5050",
     "http://localhost:3000",
     "http://localhost:8080",
-])
+], supports_credentials=True)
 app.config['MAX_CONTENT_LENGTH'] = 2 * 1024 * 1024  # 2 MB request size limit
 
-# Only set for deployments served over HTTPS (e.g. Render's reverse proxy).
-app.config["SESSION_COOKIE_SECURE"] = os.getenv("CAREERWAVE_SECURE_COOKIES", "").lower() == "true"
+
+@app.before_request
+def _cw_csrf_guard():
+    return enforce_csrf_before_request()
+
+
+@app.after_request
+def _cw_security_headers(response):
+    return apply_security_headers(
+        response,
+        secure_cookies=bool(app.config.get("SESSION_COOKIE_SECURE")),
+    )
 
 @app.get("/healthz")
 def healthz():
@@ -393,7 +411,9 @@ def _render_pdf_bytes_task(pdf_data):
     return {"data": pdf_bytes, "content_type": "application/pdf"}
 
 @app.route('/download/pdf', methods=['POST'])
+@require_auth
 def download_pdf():
+    user = get_authenticated_user()
     data = request.get_json(silent=True) or {}
     rec = data.get('recommendations') or {}
     pdf_data = {
@@ -406,10 +426,10 @@ def download_pdf():
         'universities': rec.get('universities', []),
         'internships': rec.get('internships', [])
     }
-    
+
     is_async = data.get("async") or request.headers.get("X-Async-Task") == "1" or request.args.get("async") == "1"
     if is_async:
-        task_id = submit_background_task(_render_pdf_bytes_task, pdf_data)
+        task_id = submit_background_task(_render_pdf_bytes_task, pdf_data, owner_id=user["id"])
         return jsonify({
             "status": "pending",
             "task_id": task_id,
@@ -421,21 +441,31 @@ def download_pdf():
 
 
 @app.route('/download/pdf/status/<task_id>', methods=['GET'])
+@require_auth
 def download_pdf_status(task_id):
-    st = get_task_status(task_id)
+    user = get_authenticated_user()
+    st = get_task_status(task_id, owner_id=user["id"])
     if not st:
         return jsonify({"error": "Task not found"}), 404
+    if st.get("forbidden"):
+        return jsonify({"error": "Forbidden"}), 403
     if st["status"] == "done":
         st["download_url"] = f"/download/pdf/result/{task_id}"
     return jsonify(st), 200
 
 
 @app.route('/download/pdf/result/<task_id>', methods=['GET'])
+@require_auth
 def download_pdf_result(task_id):
-    res = get_task_result(task_id)
-    if not res or res["status"] != "done" or not res.get("result"):
+    user = get_authenticated_user()
+    res = get_task_result(task_id, owner_id=user["id"])
+    if not res:
         return jsonify({"error": "PDF report not ready or generation failed"}), 404
-    
+    if res.get("forbidden"):
+        return jsonify({"error": "Forbidden"}), 403
+    if res["status"] != "done" or not res.get("result"):
+        return jsonify({"error": "PDF report not ready or generation failed"}), 404
+
     response = make_response(res["result"])
     response.headers.set('Content-Type', 'application/pdf')
     response.headers.set('Content-Disposition', 'attachment; filename=careerwave_report.pdf')
@@ -459,6 +489,7 @@ def recommend_profile():
 
 
 @app.route('/resume/enhance', methods=['POST'])
+@require_auth
 def resume_enhance():
     """
     Use Groq AI to improve a resume section.
@@ -495,6 +526,7 @@ def resume_enhance():
 
 # Dynamic AI-powered recommendations using Groq
 @app.route('/recommend/dynamic', methods=['POST'])
+@require_auth
 def recommend_dynamic():
     """
     Generate dynamic, personalized recommendations using Groq AI
@@ -524,6 +556,7 @@ def recommend_dynamic():
 
 # Career counselor chat endpoint
 @app.route('/counselor/ask', methods=['POST'])
+@require_auth
 def counselor_ask():
     """
     Interactive career counseling - answer student questions
@@ -786,6 +819,7 @@ def career_mindmap_list():
 # SCOUT CHAT API (GROQ)
 # ----------------------------
 @app.route("/chat", methods=["POST"])
+@require_auth
 def chat():
     data = request.get_json(silent=True) or {}
     message = data.get("message")

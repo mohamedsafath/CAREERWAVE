@@ -20,6 +20,7 @@ from services.groq_recommender import (
     ask_career_counselor,
     generate_career_insights
 )
+from services.security import get_authenticated_user, require_auth
 from services.unified_decision_engine import get_final_recommendation, get_fallback_recommendation
 
 counselor_bp = Blueprint('counselor', __name__, url_prefix='/counselor')
@@ -125,12 +126,13 @@ def chat():
 
 
 @counselor_bp.route('/profile-analysis', methods=['POST'])
+@require_auth
 def profile_analysis():
     """
     Analyze student profile and generate personalized recommendations
     """
     try:
-        data = request.get_json()
+        data = request.get_json(silent=True) or {}
         
         # Extract student data
         student_profile = {
@@ -177,12 +179,13 @@ def career_info(career_name):
 
 
 @counselor_bp.route('/ask-question', methods=['POST'])
+@require_auth
 def ask_question():
     """
     Ask a specific question to the AI counselor
     """
     try:
-        data = request.get_json()
+        data = request.get_json(silent=True) or {}
         question = data.get('question', '')
         context = data.get('context', {})
         

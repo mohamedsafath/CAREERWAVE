@@ -318,9 +318,14 @@
         };
         let result;
         try {
+            const csrf = typeof cwGetCsrfToken === 'function' ? await cwGetCsrfToken() : '';
             const res = await fetch('/api/cwi', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                credentials: 'include',
+                headers: {
+                    'Content-Type': 'application/json',
+                    ...(csrf ? { 'X-CSRF-Token': csrf } : {})
+                },
                 body: JSON.stringify(data)
             });
             result = await res.json();
@@ -328,19 +333,21 @@
             document.getElementById('cwiResult').innerHTML = `<span style='color:red;'>Error: Could not connect to server.</span>`;
             return;
         }
+        const esc = typeof cwEscapeHtml === 'function' ? cwEscapeHtml : (s => String(s || ''));
         if (!result || result.error || typeof result.cwi === 'undefined') {
-            document.getElementById('cwiResult').innerHTML = `<span style='color:red;'>Error: ${result && result.error ? result.error : 'Could not calculate CWI.'}</span>`;
+            document.getElementById('cwiResult').innerHTML = `<span style='color:red;'>Error: ${esc(result && result.error ? result.error : 'Could not calculate CWI.')}</span>`;
             return;
         }
         let labelClass = 'low';
         if(result.label === 'Excellent Fit') labelClass = 'excellent';
         else if(result.label === 'Good Fit') labelClass = 'good';
         else if(result.label === 'Moderate Fit') labelClass = 'moderate';
+        const safeWidth = Math.max(0, Math.min(100, Number(result.cwi) || 0));
         document.getElementById('cwiResult').innerHTML = `
-            <h2>${result.career}</h2>
-            <div class="score-bar" style="width:${result.cwi}%;background:var(--primary,#0072ff);"></div>
-            <span style="font-size:1.5em;">${result.cwi}/100</span>
-            <span class="fit-label ${labelClass}">${result.label}</span>
+            <h2>${esc(result.career)}</h2>
+            <div class="score-bar" style="width:${safeWidth}%;background:var(--primary,#0072ff);"></div>
+            <span style="font-size:1.5em;">${esc(result.cwi)}/100</span>
+            <span class="fit-label ${labelClass}">${esc(result.label)}</span>
         `;
     }
     </script>

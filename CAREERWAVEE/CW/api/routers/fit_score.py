@@ -16,6 +16,7 @@ import json
 import logging
 from flask import Blueprint, request, jsonify
 from services.career_fit_score import get_fit_scorer
+from services.security import get_authenticated_user, require_auth
 from services.unified_decision_engine import get_final_recommendation, get_fallback_recommendation
 
 _logger = logging.getLogger(__name__)
@@ -245,46 +246,31 @@ def get_adaptive_questions():
 # ========================
 
 @fit_score_bp.route('/track-behavior', methods=['POST'])
+@require_auth
 def track_behavior():
-    """
-    Track user behavior for dynamic fit updates.
-    
-    Request body:
-    {
-        "student_id": "STU001",
-        "event": {
-            "type": "page_visit|task_completed|interest_signal",
-            "career": "data_scientist",  // for page_visit
-            "time_minutes": 15,
-            "task": "task_name",  // for task_completed
-            "performance_score": 85,
-            "interest": "problem-solving",  // for interest_signal
-            "strength": 1  // 1-5 scale
-        }
-    }
-    """
+    """Track user behavior bound to the authenticated session user."""
     try:
-        data = request.get_json()
+        user = get_authenticated_user()
+        data = request.get_json(silent=True) or {}
         if not data:
             return jsonify({"error": "No data provided"}), 400
-        
-        student_id = data.get("student_id")
+
+        req_student_id = data.get("student_id")
+        if req_student_id is not None and str(req_student_id) != str(user["id"]) and not user.get("is_admin"):
+            return jsonify({"error": "Forbidden: cannot modify another student's behavioral record"}), 403
+
+        owner_key = str(user["id"])
         event = data.get("event")
-        
-        if not student_id or not event:
-            return jsonify({"error": "student_id and event required"}), 400
-        
+        if not isinstance(event, dict) or not event:
+            return jsonify({"error": "event object is required"}), 400
+
         scorer = get_fit_scorer()
-        
-        # Track the behavior
-        scorer.track_behavior(student_id, event)
-        
-        # Get updated insights
-        insights = scorer.get_behavioral_insights(student_id)
-        
+        scorer.track_behavior(owner_key, event)
+        insights = scorer.get_behavioral_insights(owner_key)
+
         return jsonify({
             "success": True,
-            "student_id": student_id,
+            "student_id": owner_key,
             "event_tracked": True,
             "behavioral_insights": insights
         }), 200
@@ -429,25 +415,28 @@ def assess_confidence():
 # ========================
 
 @fit_score_bp.route('/behavioral-insights/<student_id>', methods=['GET'])
+@require_auth
 def get_behavioral_insights(student_id):
-    """
-    Get behavioral insights for a student.
-    """
+    """Get behavioral insights for the authenticated student (or admin)."""
     try:
+        user = get_authenticated_user()
+        if str(student_id) != str(user["id"]) and not user.get("is_admin"):
+            return jsonify({"error": "Forbidden: cannot access another student's behavioral insights"}), 403
+
         scorer = get_fit_scorer()
-        insights = scorer.get_behavioral_insights(student_id)
-        
+        insights = scorer.get_behavioral_insights(str(student_id))
+
         if not insights:
             return jsonify({
                 "success": True,
-                "student_id": student_id,
+                "student_id": str(student_id),
                 "message": "No behavioral data collected yet",
                 "insights": {}
             }), 200
-        
+
         return jsonify({
             "success": True,
-            "student_id": student_id,
+            "student_id": str(student_id),
             "insights": insights
         }), 200
         

@@ -511,7 +511,6 @@
     const profileIcon = document.getElementById('profile_icon');
     const profileDropdown = document.getElementById('profile_dropdown');
     const closeProfileBtn = document.getElementById('closeProfileBtn');
-    const TOKEN = localStorage.getItem('authToken');
 
     profileIcon.onclick = async function(e) {
       e.stopPropagation();
@@ -544,14 +543,18 @@
       window.location = 'profile.html';
     };
 
-    // Logout using httpOnly cookie / token-based auth
+    // Logout using httpOnly cookie auth + CSRF token
     document.getElementById('logoutBtn').onclick = async function(e) {
       e.stopPropagation();
       profileDropdown.style.display = 'none';
       try {
-        await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' });
+        const csrf = await cwGetCsrfToken();
+        await fetch('/api/auth/logout', {
+          method: 'POST',
+          credentials: 'include',
+          headers: csrf ? { 'X-CSRF-Token': csrf } : {}
+        });
       } catch(e) {}
-      localStorage.removeItem('authToken');
       localStorage.removeItem('userEmail');
       sessionStorage.removeItem('cw-tour-shown');
       window.location = 'login.html';

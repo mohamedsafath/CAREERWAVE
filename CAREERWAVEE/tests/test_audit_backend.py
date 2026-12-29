@@ -34,4 +34,7 @@ def test_audit_backend_enumerates_routes_without_exposing_secrets():
     assert report["sqlite_schema"]["table_count"] == 8
     # Ensure no secret string values appear in config_flags
     for k, v in report["config_flags"].items():
-        assert isinstance(v, (bool, type(None)))
+        if k == "session_cookie_samesite":
+            assert v in (None, "Lax", "Strict", "None")
+        else:
+            assert isinstance(v, (bool, type(None)))

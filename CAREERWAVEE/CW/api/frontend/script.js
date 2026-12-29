@@ -1,16 +1,47 @@
-// ── Session Validation: clear stale tokens and redirect to login ──────────────
-// On every page that loads script.js, validate the stored auth token against the
-// server. If the token is expired, revoked, or belongs to a wiped database, clear
-// localStorage and redirect to the login page immediately.
+// ── Cookie, CSRF & XSS Helpers ───────────────────────────────────────────────
+function cwGetCookie(name) {
+    var cookies = document.cookie ? document.cookie.split('; ') : [];
+    for (var i = 0; i < cookies.length; i++) {
+        var idx = cookies[i].indexOf('=');
+        if (idx !== -1 && cookies[i].slice(0, idx) === name) {
+            return decodeURIComponent(cookies[i].slice(idx + 1));
+        }
+    }
+    return '';
+}
+
+async function cwGetCsrfToken() {
+    var token = cwGetCookie('csrf_token');
+    if (token) return token;
+    try {
+        var res = await fetch('/api/auth/csrf-token', { credentials: 'include' });
+        if (res.ok) {
+            var data = await res.json();
+            return data.csrf_token || cwGetCookie('csrf_token') || '';
+        }
+    } catch (e) {}
+    return cwGetCookie('csrf_token') || '';
+}
+
+function cwEscapeHtml(value) {
+    return String(value == null ? '' : value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
+// ── Session Validation: clear stale session state and redirect to login ───────
+// On every page that loads script.js, validate the httpOnly session cookie
+// against the server. If the session is expired, revoked, or invalid, redirect
+// to the login page immediately.
 (function validateSession() {
-    var token = localStorage.getItem('authToken');
     fetch('/api/auth/me', {
-        credentials: 'include',
-        headers: token ? { 'Authorization': 'Bearer ' + token } : {}
+        credentials: 'include'
     })
         .then(function(res) {
             if (res.status === 401 || res.status === 403) {
-                localStorage.removeItem('authToken');
                 localStorage.removeItem('userEmail');
                 var path = window.location.pathname;
                 if (!path.endsWith('login.html') && !path.endsWith('signup.html') && !path.endsWith('splash.html') && !path.endsWith('forgot_password.html')) {
@@ -24,7 +55,6 @@
 // ── Global 401 handler helper ─────────────────────────────────────────────────
 function handleAuthError(response) {
     if (response && (response.status === 401 || response.status === 403)) {
-        localStorage.removeItem('authToken');
         localStorage.removeItem('userEmail');
         window.location.replace('login.html');
         return true;
@@ -202,9 +232,9 @@ async function submitSurvey(category) {
     resultBox.innerHTML = "<h3>Analyzing...</h3>";
 
     // Send both quiz answers and user survey data to backend
-    const _recToken = localStorage.getItem('authToken');
     const _recHeaders = { "Content-Type": "application/json" };
-    if (_recToken) _recHeaders["Authorization"] = "Bearer " + _recToken;
+    const _recCsrf = await cwGetCsrfToken();
+    if (_recCsrf) _recHeaders["X-CSRF-Token"] = _recCsrf;
     const res = await fetch("/recommend", {
         method: "POST",
         credentials: "include",
@@ -261,24 +291,24 @@ async function submitSurvey(category) {
         return `
           <div class="career-card">
             <div class="career-card-header">
-              <h3>${career} ${badge}</h3>
+              <h3>${cwEscapeHtml(career)} ${badge}</h3>
             </div>
             <div class="career-card-body">
               <div class="career-section">
                 <h4>🎯 Required Skills</h4>
-                <ul>${skList.map(s => `<li>${s}</li>`).join('')}</ul>
+                <ul>${skList.map(s => `<li>${cwEscapeHtml(s)}</li>`).join('')}</ul>
               </div>
               <div class="career-section">
                 <h4>📝 Competitive Exams</h4>
-                <ul>${exList.map(e => `<li>${e}</li>`).join('')}</ul>
+                <ul>${exList.map(e => `<li>${cwEscapeHtml(e)}</li>`).join('')}</ul>
               </div>
               <div class="career-section">
                 <h4>🏛️ Best Colleges</h4>
-                <ul>${colList.map(c => `<li>${c}</li>`).join('')}</ul>
+                <ul>${colList.map(c => `<li>${cwEscapeHtml(c)}</li>`).join('')}</ul>
               </div>
               <div class="career-section">
                 <h4>💼 Internship Opportunities</h4>
-                <ul>${intList.map(i => `<li>${i}</li>`).join('')}</ul>
+                <ul>${intList.map(i => `<li>${cwEscapeHtml(i)}</li>`).join('')}</ul>
               </div>
             </div>
           </div>`;
@@ -288,9 +318,9 @@ async function submitSurvey(category) {
     // Show detailed, precise recommendations
     // Defensive: fallback for undefined/null/NaN
     function safeText(val, fallback) {
-        if (val === undefined || val === null || val === '' || val === 'undefined' || val === 'none' || val === 'null' || val === 'NaN') return fallback;
-        if (typeof val === 'number' && (isNaN(val) || !isFinite(val))) return fallback;
-        return val;
+        if (val === undefined || val === null || val === '' || val === 'undefined' || val === 'none' || val === 'null' || val === 'NaN') return cwEscapeHtml(fallback);
+        if (typeof val === 'number' && (isNaN(val) || !isFinite(val))) return cwEscapeHtml(fallback);
+        return cwEscapeHtml(val);
     }
     const safeCategory = safeText(data.category, 'Career');
     let safeCareers = Array.isArray(careers) && careers.length > 0 ? careers : [fb.careers];
@@ -305,7 +335,7 @@ async function submitSurvey(category) {
     const expMl = data.experimental_ml || unifiedRec.experimental_ml || {};
     const reasons = Array.isArray(unifiedRec.reasoning) ? unifiedRec.reasoning : [];
     const reasonHtml = reasons.length
-      ? `<ul style="margin-top:8px;">${reasons.slice(0, 4).map(r => `<li>${r}</li>`).join('')}</ul>`
+      ? `<ul style="margin-top:8px;">${reasons.slice(0, 4).map(r => `<li>${cwEscapeHtml(r)}</li>`).join('')}</ul>`
       : '';
     const expHtml = (expMl && expMl.available)
       ? `<div class="experimental-ml-card" style="margin-top:16px;padding:12px;border:1px dashed #888;border-radius:8px;background:#f8fafc;">
@@ -317,7 +347,7 @@ async function submitSurvey(category) {
         <h2>${safeCategory} Career Recommendations</h2>
         <div class="results-summary">
           <p><b>Selected Category:</b> ${safeCategory}</p>
-          <p><b>Top Recommended Career:</b> ${topCareer}</p>
+          <p><b>Top Recommended Career:</b> ${cwEscapeHtml(topCareer)}</p>
           <p><b>Your Strength:</b> ${safeStrength}</p>
           <p><b>Score:</b> ${Number(safeScore).toFixed(2)} / 5.00</p>
           ${reasonHtml}
@@ -349,15 +379,15 @@ if (_scoutSendBtn) {
     });
 }
 
-function scoutSendMessage() {
+async function scoutSendMessage() {
     const message = userInput.value.trim();
     if (!message) return;
     addMessage(message, 'user');
     userInput.value = '';
     showThinkingBubble();
-  const _scoutTok = localStorage.getItem('authToken');
   const _scoutHdrs = { 'Content-Type': 'application/json', 'Accept': 'text/event-stream' };
-  if (_scoutTok) _scoutHdrs['Authorization'] = 'Bearer ' + _scoutTok;
+  const _scoutCsrf = await cwGetCsrfToken();
+  if (_scoutCsrf) _scoutHdrs['X-CSRF-Token'] = _scoutCsrf;
 
   fetch('/api/scout?stream=1', {
         method: 'POST',
@@ -561,24 +591,19 @@ window.onload = function() {
 };
 
 // AUTH LOGIC
-// (Legacy handlers for /api/login, /api/signup, /api/profile removed.
-//  Login and signup forms are handled by inline scripts in login.html
-//  and signup.html respectively, which correctly store authToken.)
+// Login and signup forms are handled by login.html and signup.html using httpOnly session cookies.
 
 // Profile
 const profileDetails = document.getElementById('profileDetails');
 if (profileDetails) {
-  const email = localStorage.getItem('userEmail');
-  const token = localStorage.getItem('authToken');
   fetch('/api/auth/profile', {
     method: 'GET',
-    credentials: 'include',
-    headers: token ? { 'Authorization': 'Bearer ' + token } : {}
+    credentials: 'include'
   })
   .then(function(res) { if (handleAuthError(res)) throw new Error('auth'); return res.json(); })
   .then(data => {
     if (data.email) {
-      profileDetails.innerHTML = `<b>Email:</b> ${data.email}<br><b>Password Hash:</b> ${data.password}`;
+      profileDetails.innerHTML = `<b>Email:</b> ${cwEscapeHtml(data.email)}`;
     } else {
       profileDetails.textContent = 'Profile not found.';
     }
@@ -588,14 +613,13 @@ if (profileDetails) {
 // Logout
 const logoutBtn = document.getElementById('logoutBtn');
 if (logoutBtn) {
-  logoutBtn.onclick = function() {
-    const token = localStorage.getItem('authToken');
-    localStorage.removeItem('authToken');
+  logoutBtn.onclick = async function() {
     localStorage.removeItem('userEmail');
+    const csrf = await cwGetCsrfToken();
     fetch('/api/auth/logout', {
       method: 'POST',
       credentials: 'include',
-      headers: token ? { 'Authorization': 'Bearer ' + token } : {}
+      headers: csrf ? { 'X-CSRF-Token': csrf } : {}
     }).finally(function() {
       window.location.href = 'login.html';
     });
@@ -605,10 +629,13 @@ if (logoutBtn) {
 // Async PDF report download handler (Enqueue -> Poll -> Download)
 async function downloadPdfAsync(payload) {
   try {
+    const pdfHeaders = { 'Content-Type': 'application/json', 'X-Async-Task': '1' };
+    const csrf = await cwGetCsrfToken();
+    if (csrf) pdfHeaders['X-CSRF-Token'] = csrf;
     const response = await fetch('/download/pdf', {
       method: 'POST',
       credentials: 'include',
-      headers: { 'Content-Type': 'application/json', 'X-Async-Task': '1' },
+      headers: pdfHeaders,
       body: JSON.stringify(payload)
     });
 

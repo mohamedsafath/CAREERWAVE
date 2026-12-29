@@ -61,7 +61,18 @@
     </div>
 
     <script>
-    const TOKEN = localStorage.getItem('authToken');
+    async function getCsrfToken() {
+        const m = document.cookie.match(/(?:^|;\s*)csrf_token=([^;]+)/);
+        if (m) return decodeURIComponent(m[1]);
+        try {
+            const res = await fetch('/api/auth/csrf-token', { credentials: 'include' });
+            if (res.ok) {
+                const d = await res.json();
+                return d.csrf_token || '';
+            }
+        } catch (e) {}
+        return '';
+    }
 
     function showMsg(text, ok) {
         const el = document.getElementById('profileMsg');
@@ -101,8 +112,7 @@
     async function loadProfile() {
         try {
             const res = await fetch('/api/auth/profile', {
-                credentials: 'include',
-                headers: TOKEN ? { 'Authorization': 'Bearer ' + TOKEN } : {}
+                credentials: 'include'
             });
             const data = await res.json();
             if (!res.ok) { window.location = 'login.html'; return; }
@@ -127,12 +137,13 @@
                     if (form.elements[key]) form.elements[key].value = merged[key] || '';
                 }
                 // Auto-save merged data to database
+                const csrf = await getCsrfToken();
                 await fetch('/api/auth/profile', {
                     method: 'PUT',
                     credentials: 'include',
                     headers: {
                         'Content-Type': 'application/json',
-                        ...(TOKEN ? { 'Authorization': 'Bearer ' + TOKEN } : {})
+                        ...(csrf ? { 'X-CSRF-Token': csrf } : {})
                     },
                     body: JSON.stringify(merged)
                 });
@@ -152,12 +163,13 @@
         const body = {};
         fd.forEach((v, k) => body[k] = v);
         try {
+            const csrf = await getCsrfToken();
             const res = await fetch('/api/auth/profile', {
                 method: 'PUT',
                 credentials: 'include',
                 headers: {
                     'Content-Type': 'application/json',
-                    ...(TOKEN ? { 'Authorization': 'Bearer ' + TOKEN } : {})
+                    ...(csrf ? { 'X-CSRF-Token': csrf } : {})
                 },
                 body: JSON.stringify(body)
             });
@@ -170,11 +182,12 @@
     };
 
     document.getElementById('logoutBtn').onclick = async function() {
+        const csrf = await getCsrfToken();
         await fetch('/api/auth/logout', {
             method: 'POST',
-            headers: { 'Authorization': 'Bearer ' + TOKEN }
+            credentials: 'include',
+            headers: csrf ? { 'X-CSRF-Token': csrf } : {}
         }).catch(() => {});
-        localStorage.removeItem('authToken');
         localStorage.removeItem('userEmail');
         localStorage.removeItem('userSurvey');
         window.location = 'login.html';
@@ -185,10 +198,11 @@
             return;
         }
         try {
+            const csrf = await getCsrfToken();
             const res = await fetch('/api/auth/delete-account', {
                 method: 'DELETE',
                 credentials: 'include',
-                headers: TOKEN ? { 'Authorization': 'Bearer ' + TOKEN } : {}
+                headers: csrf ? { 'X-CSRF-Token': csrf } : {}
             });
             const data = await res.json();
             if (res.ok && data.success) {

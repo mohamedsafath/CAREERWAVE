@@ -24,7 +24,22 @@ def client():
 
 
 def test_pdf_download_generation(client):
-    """Verify PDF report generation endpoint returns valid application/pdf binary stream."""
+    """Verify PDF report generation endpoint returns valid application/pdf binary stream for authenticated users."""
+    import uuid
+    suffix = uuid.uuid4().hex[:8]
+    signup_resp = client.post(
+        "/api/auth/signup",
+        json={
+            "name": "PDF Test Student",
+            "username": f"pdfuser_{suffix}",
+            "email": f"pdfuser_{suffix}@example.com",
+            "password": "StrongPassword123!",
+        },
+    )
+    assert signup_resp.status_code == 201
+    csrf_cookie = client.get_cookie("csrf_token")
+    csrf_token = csrf_cookie.value if csrf_cookie else ""
+
     payload = {
         "career": "Data Scientist",
         "student_name": "Test Student",
@@ -34,7 +49,11 @@ def test_pdf_download_generation(client):
             "career_colleges": {"Data Scientist": ["IIT Bombay", "IISc Bangalore"]}
         }
     }
-    resp = client.post("/download/pdf", json=payload)
+    resp = client.post(
+        "/download/pdf",
+        json=payload,
+        headers={"X-CSRF-Token": csrf_token},
+    )
     assert resp.status_code == 200
     assert resp.content_type == "application/pdf"
     assert len(resp.data) > 500  # Non-empty PDF payload

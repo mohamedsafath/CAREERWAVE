@@ -24,7 +24,7 @@
 ## Phase 3: Backend Completion — NEXT
 ### Mandatory Release Requirements
 - [x] **Task 1:** Full Flask endpoint inventory & backend audit (`scripts/audit_backend.py`, `docs/BACKEND_ARCHITECTURE_AUDIT.md`, `docs/API_ENDPOINT_INVENTORY.md`, `docs/BACKEND_SECURITY_AUDIT.md`, `docs/DATABASE_SCHEMA_AND_INTEGRITY.md`, `docs/PASSWORD_RECOVERY_DESIGN.md`, `docs/BACKEND_ISSUE_REGISTER.md`, `docs/PHASE3_IMPLEMENTATION_PLAN.md`).
-- [ ] **Task 2:** Authentication, session management, authorization/IDOR hardening on AI, PDF, and behavioral endpoints, and security headers.
+- [x] **Task 2:** Authentication, session management, authorization/IDOR hardening on AI, PDF, and behavioral endpoints, and security headers (`docs/AUTHENTICATION_ARCHITECTURE.md`, `docs/SESSION_SECURITY.md`, `docs/AUTHORIZATION_POLICY.md`, `docs/CSRF_AND_BROWSER_SECURITY.md`, `docs/PDF_TASK_SECURITY.md`).
 - [ ] **Task 3:** Secure email-based password recovery (hashed OTP, expiry, one-time use, rate limits, session revocation).
 - [ ] **Task 4:** Input validation, consistent JSON error handling, and database integrity checks.
 - [ ] **Task 5:** Backend regression test suite expansion.

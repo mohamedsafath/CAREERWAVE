@@ -154,7 +154,6 @@
                 const data = await response.json();
                 if (response.ok) {
                     localStorage.setItem('userEmail', data.email);
-                    localStorage.removeItem('authToken');
                     sessionStorage.removeItem('cw-tour-shown');
                     window.location = 'index.html';
                 } else {

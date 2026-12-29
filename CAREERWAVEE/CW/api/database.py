@@ -5,6 +5,7 @@ Secure SQLite database for CareerWave.
 The DB file is stored locally and should NEVER be committed to git.
 """
 
+import hashlib
 import json
 import os
 import sqlite3
@@ -156,13 +157,18 @@ def check_password(password: str, hashed: str) -> bool:
 
 SESSION_TTL_DAYS = 7
 
+def _hash_session_token(token: str) -> str:
+    return hashlib.sha256(token.encode("utf-8")).hexdigest()
+
+
 def create_session_token(user_id: int) -> str:
-    """Generate a cryptographically secure session token valid for SESSION_TTL_DAYS days."""
+    """Generate a cryptographically secure session token; store only its SHA-256 digest."""
     token = secrets.token_hex(32)
+    digest = _hash_session_token(token)
     conn = get_db()
     conn.execute(
         "UPDATE users SET session_token = ?, session_expires_at = datetime('now', '+7 days') WHERE id = ?",
-        (token, user_id),
+        (digest, user_id),
     )
     conn.commit()
     conn.close()
@@ -170,13 +176,14 @@ def create_session_token(user_id: int) -> str:
 
 
 def get_user_by_token(token: str):
-    """Look up a user by their session token, checking expiry. Returns dict or None."""
+    """Look up a user by their session token digest, checking expiry. Returns dict or None."""
     if not token:
         return None
+    digest = _hash_session_token(token)
     conn = get_db()
     row = conn.execute(
         "SELECT id, email, is_admin, session_expires_at FROM users WHERE session_token = ?",
-        (token,),
+        (digest,),
     ).fetchone()
     if not row:
         conn.close()
@@ -302,9 +309,15 @@ def delete_user(user_id: int) -> bool:
 
 
 def invalidate_session(token: str):
-    """Clear a session token (logout)."""
+    """Clear a session token digest and expiry (logout)."""
+    if not token:
+        return
+    digest = _hash_session_token(token)
     conn = get_db()
-    conn.execute("UPDATE users SET session_token = NULL WHERE session_token = ?", (token,))
+    conn.execute(
+        "UPDATE users SET session_token = NULL, session_expires_at = NULL WHERE session_token = ?",
+        (digest,),
+    )
     conn.commit()
     conn.close()
 

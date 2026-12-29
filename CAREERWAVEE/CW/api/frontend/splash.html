@@ -130,17 +130,14 @@
             }, 3000);
         }
 
-        // Validate session via httpOnly cookie (or Bearer token if present)
-        var splashToken = localStorage.getItem('authToken');
+        // Validate session via httpOnly cookie
         fetch('/api/auth/me', {
-            credentials: 'include',
-            headers: splashToken ? { 'Authorization': 'Bearer ' + splashToken } : {}
+            credentials: 'include'
         })
             .then(function(res) {
                 if (res.ok) {
                     splashRedirect('index.html');
                 } else {
-                    localStorage.removeItem('authToken');
                     localStorage.removeItem('userEmail');
                     splashRedirect('login.html');
                 }

@@ -376,17 +376,28 @@
   <div class="footer">CareerWave Admin &mdash; Restricted Access</div>
 
   <script>
-    const TOKEN = localStorage.getItem('authToken');
     const API = '/api/auth';
     let allUsers = [];
     let currentAdminEmail = '';
+
+    async function getCsrfToken() {
+      const m = document.cookie.match(/(?:^|;\s*)csrf_token=([^;]+)/);
+      if (m) return decodeURIComponent(m[1]);
+      try {
+        const res = await fetch(API + '/csrf-token', { credentials: 'include' });
+        if (res.ok) {
+          const d = await res.json();
+          return d.csrf_token || '';
+        }
+      } catch (e) {}
+      return '';
+    }
 
     // ── Auth gate ──
     (async function() {
       try {
         const res = await fetch(API + '/admin-check', {
-          credentials: 'include',
-          headers: TOKEN ? { 'Authorization': 'Bearer ' + TOKEN } : {}
+          credentials: 'include'
         });
         if (res.ok) {
           const data = await res.json();
@@ -418,8 +429,7 @@
     async function loadStats() {
       try {
         const res = await fetch(API + '/admin/stats', {
-          credentials: 'include',
-          headers: TOKEN ? { 'Authorization': 'Bearer ' + TOKEN } : {}
+          credentials: 'include'
         });
         const d = await res.json();
         document.getElementById('statTotal').textContent = d.total_users;
@@ -440,8 +450,7 @@
     async function loadUsers() {
       try {
         const res = await fetch(API + '/admin/users', {
-          credentials: 'include',
-          headers: TOKEN ? { 'Authorization': 'Bearer ' + TOKEN } : {}
+          credentials: 'include'
         });
         const d = await res.json();
         allUsers = d.users || [];
@@ -547,12 +556,13 @@
     async function promoteUser(email) {
       openModal('Promote "' + email + '" to admin?', async () => {
         try {
+          const csrf = await getCsrfToken();
           const res = await fetch(API + '/admin/promote', {
             method: 'POST',
             credentials: 'include',
             headers: {
               'Content-Type': 'application/json',
-              ...(TOKEN ? { 'Authorization': 'Bearer ' + TOKEN } : {})
+              ...(csrf ? { 'X-CSRF-Token': csrf } : {})
             },
             body: JSON.stringify({ email })
           });
@@ -566,12 +576,13 @@
     async function demoteUser(email) {
       openModal('Remove admin access from "' + email + '"?', async () => {
         try {
+          const csrf = await getCsrfToken();
           const res = await fetch(API + '/admin/demote', {
             method: 'POST',
             credentials: 'include',
             headers: {
               'Content-Type': 'application/json',
-              ...(TOKEN ? { 'Authorization': 'Bearer ' + TOKEN } : {})
+              ...(csrf ? { 'X-CSRF-Token': csrf } : {})
             },
             body: JSON.stringify({ email })
           });
@@ -585,12 +596,13 @@
     async function deleteUser(id, email) {
       openModal('Permanently delete user "' + email + '"? This cannot be undone.', async () => {
         try {
+          const csrf = await getCsrfToken();
           const res = await fetch(API + '/admin/delete-user', {
             method: 'POST',
             credentials: 'include',
             headers: {
               'Content-Type': 'application/json',
-              ...(TOKEN ? { 'Authorization': 'Bearer ' + TOKEN } : {})
+              ...(csrf ? { 'X-CSRF-Token': csrf } : {})
             },
             body: JSON.stringify({ user_id: id })
           });

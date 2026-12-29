@@ -466,7 +466,6 @@
     <script>
     (function() { // IIFE: isolate from script.js globals (sendMessage, addMessage, renderMarkdown etc.)
     // ── State ──
-    const TOKEN = localStorage.getItem('authToken');
     let topCareer = localStorage.getItem('recommendedTopCareer') || localStorage.getItem('lastTopCareer') || '';
     let userProfile = {};
     let conversationHistory = [];
@@ -486,11 +485,9 @@
     async function loadUserProfile() {
         try {
             const res = await fetch('/api/auth/profile', {
-                credentials: 'include',
-                headers: TOKEN ? { 'Authorization': 'Bearer ' + TOKEN } : {}
+                credentials: 'include'
             });
             if (res.status === 401 || res.status === 403) {
-                localStorage.removeItem('authToken');
                 localStorage.removeItem('userEmail');
                 window.location.replace('login.html');
                 return;
@@ -636,7 +633,8 @@
 
         try {
             const _chatHeaders = { 'Content-Type': 'application/json' };
-            if (TOKEN) _chatHeaders['Authorization'] = 'Bearer ' + TOKEN;
+            const _csrf = typeof cwGetCsrfToken === 'function' ? await cwGetCsrfToken() : '';
+            if (_csrf) _chatHeaders['X-CSRF-Token'] = _csrf;
             const res = await fetch('/counselor/chat', {
                 method: 'POST',
                 credentials: 'include',
@@ -823,17 +821,16 @@
                 document.getElementById('dropdown_email').textContent = localStorage.getItem('userEmail') || '';
                 document.getElementById('dropdown_name').textContent = '';
                 profileDropdown.style.display = 'block';
-                const tok = localStorage.getItem('authToken');
-                if (tok) {
-                    try {
-                        const res = await fetch('/api/auth/me', { headers: { 'Authorization': 'Bearer ' + tok } });
-                        const data = await res.json();
-                        if (data.success) {
-                            document.getElementById('dropdown_email').textContent = data.email;
-                            document.getElementById('dropdown_name').textContent = (data.profile && data.profile.full_name) || data.email;
-                        }
-                    } catch(e) {}
-                } else {
+                try {
+                    const res = await fetch('/api/auth/me', { credentials: 'include' });
+                    const data = await res.json();
+                    if (data.success) {
+                        document.getElementById('dropdown_email').textContent = data.email;
+                        document.getElementById('dropdown_name').textContent = (data.profile && data.profile.full_name) || data.email;
+                    } else {
+                        document.getElementById('dropdown_name').textContent = localStorage.getItem('userEmail') || 'Guest';
+                    }
+                } catch(e) {
                     document.getElementById('dropdown_name').textContent = localStorage.getItem('userEmail') || 'Guest';
                 }
             };
@@ -850,10 +847,17 @@
             viewProfileBtn.onclick = function (e) { e.stopPropagation(); profileDropdown.style.display = 'none'; window.location = 'profile.html'; };
         }
         if (logoutBtn) {
-            logoutBtn.onclick = function (e) {
+            logoutBtn.onclick = async function (e) {
                 e.stopPropagation();
-                localStorage.removeItem('authToken');
                 localStorage.removeItem('userEmail');
+                try {
+                    const csrf = typeof cwGetCsrfToken === 'function' ? await cwGetCsrfToken() : '';
+                    await fetch('/api/auth/logout', {
+                        method: 'POST',
+                        credentials: 'include',
+                        headers: csrf ? { 'X-CSRF-Token': csrf } : {}
+                    });
+                } catch(err) {}
                 window.location = 'login.html';
             };
         }

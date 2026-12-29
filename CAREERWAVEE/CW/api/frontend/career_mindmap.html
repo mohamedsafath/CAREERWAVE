@@ -428,17 +428,16 @@
         document.getElementById('dropdown_email').textContent = localStorage.getItem('userEmail') || '';
         document.getElementById('dropdown_name').textContent = '';
         profileDropdown.style.display = 'block';
-        const TOKEN = localStorage.getItem('authToken');
-        if (TOKEN) {
-          try {
-            const res = await fetch('/api/auth/me', { headers: { 'Authorization': 'Bearer ' + TOKEN } });
-            const data = await res.json();
-            if (data.success) {
-              document.getElementById('dropdown_email').textContent = data.email;
-              document.getElementById('dropdown_name').textContent = (data.profile && data.profile.full_name) || data.email;
-            }
-          } catch(e) {}
-        } else {
+        try {
+          const res = await fetch('/api/auth/me', { credentials: 'include' });
+          const data = await res.json();
+          if (data.success) {
+            document.getElementById('dropdown_email').textContent = data.email;
+            document.getElementById('dropdown_name').textContent = (data.profile && data.profile.full_name) || data.email;
+          } else {
+            document.getElementById('dropdown_name').textContent = localStorage.getItem('userEmail') || 'Guest';
+          }
+        } catch(e) {
           document.getElementById('dropdown_name').textContent = localStorage.getItem('userEmail') || 'Guest';
         }
       };

@@ -3,6 +3,9 @@ import time
 import threading
 import logging
 
+from services.security import CSRF_COOKIE_NAME, issue_csrf_cookie
+from services.task_manager import purge_owner_tasks
+
 _logger = logging.getLogger(__name__)
 
 from flask import Blueprint, request, jsonify, make_response, current_app
@@ -99,29 +102,38 @@ def signup():
 
     try:
         user = create_user(email, password)
-    except ValueError as e:
-        return jsonify({'success': False, 'message': str(e)}), 409
+    except ValueError:
+        return jsonify({
+            'success': False,
+            'message': 'Unable to complete registration. Please check your details or sign in.'
+        }), 400
 
     # If a name was provided at signup, save it to profile
     if full_name:
         update_profile(user['id'], {'full_name': full_name})
 
-    # Auto-login: issue a session token
+    # Auto-login: issue a session token (cookie-first; token only returned to explicit API clients)
     auth_result = authenticate_user(email, password)
-    resp = make_response(jsonify({
+    body = {
         'success': True,
         'message': 'Account created successfully',
         'email': auth_result['email'],
-        'token': auth_result['token'],
-    }), 201)
+    }
+    if request.headers.get("X-API-Client") == "1":
+        body['token'] = auth_result['token']
+
+    resp = make_response(jsonify(body), 201)
+    is_secure = request.is_secure or current_app.config["SESSION_COOKIE_SECURE"]
     resp.set_cookie(
         "session_token",
         auth_result['token'],
         httponly=True,
-        secure=request.is_secure or current_app.config["SESSION_COOKIE_SECURE"],
+        secure=is_secure,
         samesite="Lax",
+        path="/",
         max_age=7 * 24 * 60 * 60
     )
+    issue_csrf_cookie(resp, secure=is_secure)
     return resp
 
 
@@ -160,20 +172,36 @@ def login():
             }), 429
         return jsonify({'success': False, 'message': 'Invalid email or password'}), 401
 
-    resp = make_response(jsonify({
+    body = {
         'success': True,
         'message': 'Login successful',
         'email': result['email'],
-        'token': result['token'],
-    }), 200)
+    }
+    if request.headers.get("X-API-Client") == "1":
+        body['token'] = result['token']
+
+    resp = make_response(jsonify(body), 200)
+    is_secure = request.is_secure or current_app.config["SESSION_COOKIE_SECURE"]
     resp.set_cookie(
         "session_token",
         result['token'],
         httponly=True,
-        secure=request.is_secure or current_app.config["SESSION_COOKIE_SECURE"],
+        secure=is_secure,
         samesite="Lax",
+        path="/",
         max_age=7 * 24 * 60 * 60
     )
+    issue_csrf_cookie(resp, secure=is_secure)
+    return resp
+
+
+@auth_bp.route('/csrf-token', methods=['GET'])
+def csrf_token():
+    """Issue or refresh the CSRF cookie for browser clients."""
+    resp = make_response(jsonify({'success': True}), 200)
+    is_secure = request.is_secure or current_app.config["SESSION_COOKIE_SECURE"]
+    tok = issue_csrf_cookie(resp, secure=is_secure)
+    resp.set_data(jsonify({'success': True, 'csrf_token': tok}).get_data())
     return resp
 
 
@@ -184,7 +212,8 @@ def logout():
     if token:
         invalidate_session(token)
     resp = make_response(jsonify({'success': True, 'message': 'Logged out'}), 200)
-    resp.delete_cookie("session_token")
+    resp.delete_cookie("session_token", path="/")
+    resp.delete_cookie(CSRF_COOKIE_NAME, path="/")
     return resp
 
 
@@ -232,12 +261,14 @@ def delete_account():
 
     user_id = user['id']
     _logger.info("[PRIVACY] User requested self-service account deletion: ID %s", user_id)
+    purge_owner_tasks(user_id)
     success = delete_user(user_id)
     if not success:
         return jsonify({'success': False, 'message': 'Account deletion failed'}), 500
 
     resp = make_response(jsonify({'success': True, 'message': 'Account and all associated personal data deleted'}), 200)
-    resp.delete_cookie("session_token")
+    resp.delete_cookie("session_token", path="/")
+    resp.delete_cookie(CSRF_COOKIE_NAME, path="/")
     return resp
 
 
