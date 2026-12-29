@@ -420,12 +420,19 @@ def _render_pdf_bytes_task(pdf_data):
 @require_auth
 def download_pdf():
     user = get_authenticated_user()
-    data = request.get_json(silent=True) or {}
-    rec = data.get('recommendations') or {}
+    data, err = parse_json_object(required=False)
+    if err:
+        return err
+    rec = data.get('recommendations') if isinstance(data.get('recommendations'), dict) else {}
     pdf_data = {
+        'student_name': data.get('student_name', ''),
+        'career': data.get('career', ''),
         'category': data.get('category', ''),
         'score': data.get('score', ''),
         'strength': data.get('strength', ''),
+        'cwi': data.get('cwi'),
+        'reasons': data.get('reasons', []),
+        'disclaimer': data.get('disclaimer', ''),
         'careers': rec.get('careers', []),
         'skills': rec.get('skills', []),
         'exams': rec.get('exams', []),

@@ -125,3 +125,10 @@ Chronological record of verified engineering milestones, environment checks, and
 - Fixed `/api/scout` returning `200` on missing message or exception (now returns `400` / `500` `SCOUT_ERROR` without raw exceptions), replaced unguarded `request.get_json()` calls in `routers/fit_score.py`, and enforced bounded string validation in `app.py` and `routers/counselor.py`.
 - Upgraded `database.py` with configurable `timeout`/`PRAGMA busy_timeout`, `db_connection()` context manager, 5 new indexes (`counselor_history(user_id)`, `recommendation_feedback(user_id)`, `otp_codes(email)`, `guardrail_events(created_at)`, `user_sessions(user_id, revoked_at, expires_at)`), `run_db_integrity_check()`, and `cleanup_expired_records()`.
 - Added `tests/test_input_validation.py`, `tests/test_api_error_handling.py`, and `tests/test_database_integrity.py`, updated `.github/workflows/ci.yml`, and published `docs/API_VALIDATION_CONTRACTS.md`, `docs/API_ERROR_HANDLING.md`, `docs/DATABASE_INTEGRITY_IMPROVEMENTS.md`, and `docs/DATABASE_MIGRATION_GUIDE.md`.
+
+## 2026-12-29 — Phase 3, Task 5: PDF Modernization, Scout Reliability, API Docs & Regression Expansion
+- Modernized `CAREERWAVEE/CW/api/pdf_report.py` (`fpdf2==2.9.0`): replaced `Arial`, `txt=`, `ln=True`, and `dest='S'` with `DejaVuSans` TTF (from `matplotlib`, `helvetica` fallback), `text=`, `XPos`/`YPos`, `multi_cell`, and `bytes(pdf.output())` — eliminating all 26 `DeprecationWarning`s (`BE-07` resolved).
+- Hardened `services/llm_client.py` with bounded `CAREERWAVE_LLM_TIMEOUT_SECONDS` (default `15.0`s), `max_retries=1`, empty-response fallback handling, and safe exception class logging.
+- Updated `download_pdf` in `app.py` to use `parse_json_object(required=False)` and forward `student_name`, `career`, `cwi`, `reasons`, and `disclaimer`.
+- Added `tests/test_pdf_modernization.py`, `tests/test_scout_reliability.py`, and `tests/test_api_contracts.py`, and updated `.github/workflows/ci.yml` (24 modules total).
+- Published `docs/openapi.yaml`, `docs/PDF_MODERNIZATION.md`, `docs/PDF_UNICODE_SUPPORT.md`, `docs/SCOUT_RELIABILITY.md`, `docs/API_REFERENCE.md`, and `docs/BACKEND_REGRESSION_REPORT.md`.

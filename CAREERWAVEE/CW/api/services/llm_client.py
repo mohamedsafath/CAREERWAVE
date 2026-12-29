@@ -43,18 +43,26 @@ def sanitize_and_wrap_prompt(prompt: str, system_prompt: str = "") -> tuple[str,
     return wrapped_prompt, boundary_system_prompt
 
 
+def _get_llm_timeout() -> float:
+    try:
+        return max(1.0, float(os.getenv("CAREERWAVE_LLM_TIMEOUT_SECONDS", "15.0")))
+    except ValueError:
+        return 15.0
+
+
 def call_llm(prompt: str, system_prompt: str = "", model: str = "llama-3.3-70b-versatile", max_tokens: int = 1500) -> str:
     """
-    Call primary LLM provider (Groq) with fallback provider retry.
+    Call primary LLM provider (Groq) with bounded timeout and deterministic offline fallback.
     """
     wrapped_prompt, sys_prompt = sanitize_and_wrap_prompt(prompt, system_prompt)
+    timeout_s = _get_llm_timeout()
 
     # Attempt primary provider (Groq)
     api_key = os.getenv("GROQ_API_KEY", "").replace("GROQ_API_KEY=", "").strip()
     if api_key:
         try:
             from groq import Groq
-            client = Groq(api_key=api_key)
+            client = Groq(api_key=api_key, timeout=timeout_s, max_retries=1)
             messages = []
             if sys_prompt:
                 messages.append({"role": "system", "content": sys_prompt})
@@ -65,9 +73,16 @@ def call_llm(prompt: str, system_prompt: str = "", model: str = "llama-3.3-70b-v
                 messages=messages,
                 max_tokens=max_tokens,
             )
-            return response.choices[0].message.content
+            content = (
+                response.choices[0].message.content
+                if getattr(response, "choices", None)
+                else ""
+            )
+            if isinstance(content, str) and content.strip():
+                return content
+            _logger.warning("[LLM Primary Provider Error] Groq returned empty response; attempting fallback.")
         except Exception as e:
-            _logger.warning("[LLM Primary Provider Error] Groq failed: %s. Attempting fallback...", e)
+            _logger.warning("[LLM Primary Provider Error] Groq failed (%s). Attempting fallback...", type(e).__name__)
 
     # Secondary provider fallback (e.g. OpenAI or deterministic fallback)
     openai_key = os.getenv("OPENAI_API_KEY", "").strip()
@@ -83,11 +98,20 @@ def call_llm(prompt: str, system_prompt: str = "", model: str = "llama-3.3-70b-v
                 ],
                 "max_tokens": max_tokens
             }
-            res = requests.post("https://api.openai.com/v1/chat/completions", headers=headers, json=payload, timeout=10)
+            res = requests.post(
+                "https://api.openai.com/v1/chat/completions",
+                headers=headers,
+                json=payload,
+                timeout=min(timeout_s, 10.0),
+            )
             if res.status_code == 200:
-                return res.json()["choices"][0]["message"]["content"]
+                data = res.json()
+                choices = data.get("choices") or []
+                content = (choices[0].get("message") or {}).get("content", "") if choices else ""
+                if isinstance(content, str) and content.strip():
+                    return content
         except Exception as fe:
-            _logger.error("[LLM Fallback Provider Error] OpenAI failed: %s", fe)
+            _logger.error("[LLM Fallback Provider Error] OpenAI failed (%s)", type(fe).__name__)
 
     # Safe deterministic AI fallback if all API calls fail
     return (
@@ -107,7 +131,7 @@ def stream_llm(prompt: str, system_prompt: str = "", model: str = "llama-3.3-70b
     if api_key:
         try:
             from groq import Groq
-            client = Groq(api_key=api_key)
+            client = Groq(api_key=api_key, timeout=_get_llm_timeout(), max_retries=1)
             messages = []
             if sys_prompt:
                 messages.append({"role": "system", "content": sys_prompt})

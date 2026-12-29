@@ -27,9 +27,9 @@
 - [x] **Task 2:** Authentication, session management, authorization/IDOR hardening on AI, PDF, and behavioral endpoints, and security headers (`docs/AUTHENTICATION_ARCHITECTURE.md`, `docs/SESSION_SECURITY.md`, `docs/AUTHORIZATION_POLICY.md`, `docs/CSRF_AND_BROWSER_SECURITY.md`, `docs/PDF_TASK_SECURITY.md`).
 - [x] **Task 3:** Secure email-based password recovery (`services/email_service.py`, `services/password_recovery.py`, `password_reset_tokens` + `user_sessions` tables, `tests/test_password_recovery.py`, `docs/PASSWORD_RECOVERY_IMPLEMENTATION.md`).
 - [x] **Task 4:** GitHub Actions CI recovery (`52458038105`), input validation (`services/validation.py`), standardized JSON error handling, `/api/scout` `500`-on-error fix, and SQLite connection/index/cleanup improvements (`docs/API_VALIDATION_CONTRACTS.md`, `docs/API_ERROR_HANDLING.md`, `docs/DATABASE_INTEGRITY_IMPROVEMENTS.md`, `docs/DATABASE_MIGRATION_GUIDE.md`).
-- [ ] **Task 5:** Backend regression test suite expansion.
+- [x] **Task 5:** Backend regression test suite expansion (`test_pdf_modernization.py`, `test_scout_reliability.py`, `test_api_contracts.py`), API reference & OpenAPI spec (`docs/openapi.yaml`, `docs/API_REFERENCE.md`), and `fpdf2` modernization (`BE-07` resolved with zero deprecation warnings).
 ### Optional / Quality Enhancements
-- [ ] **Task 6:** Modernize `pdf_report.py` (`fpdf2` APIs to clear 13 deprecation warnings) and improve Groq/Scout fallback UX & API contract documentation.
+- [x] **Task 6 (merged into Task 5):** Modernized `pdf_report.py` (`fpdf2` APIs, zero warnings) and improved Groq/Scout timeout & fallback reliability (`docs/SCOUT_RELIABILITY.md`).
 - [ ] Audit and repair all Flask endpoints (`CAREERWAVEE/CW/api/`).
 - [ ] Implement secure authentication and email-based password recovery (OTP never returned to client, expiry, one-time use, rate limits, session revocation).
 - [ ] Improve session management, input validation, and authorization on student records.

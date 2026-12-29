@@ -1,0 +1,189 @@
+openapi: 3.0.3
+info:
+  title: CareerWave Backend API
+  version: 1.0.0
+  description: >
+    CareerWave student career guidance, deterministic CWI scoring, AI counselor/Scout,
+    PDF report generation, and privacy-conscious authentication API.
+servers:
+  - url: http://127.0.0.1:5050
+    description: Local development server
+components:
+  securitySchemes:
+    SessionCookieAuth:
+      type: apiKey
+      in: cookie
+      name: session_token
+    CsrfHeader:
+      type: apiKey
+      in: header
+      name: X-CSRF-Token
+  schemas:
+    StandardError:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: false
+        message:
+          type: string
+        error:
+          type: object
+          properties:
+            code:
+              type: string
+            message:
+              type: string
+            details:
+              type: object
+paths:
+  /healthz:
+    get:
+      summary: Liveness and feature availability check
+      responses:
+        '200':
+          description: Service healthy
+  /api/auth/csrf-token:
+    get:
+      summary: Issue or refresh double-submit CSRF cookie
+      responses:
+        '200':
+          description: CSRF token issued
+  /api/auth/signup:
+    post:
+      summary: Register a new student account (issues HttpOnly session cookie)
+      responses:
+        '201':
+          description: Account created
+        '400':
+          description: Validation error or registration rejected
+  /api/auth/login:
+    post:
+      summary: Authenticate user and issue HttpOnly session cookie
+      responses:
+        '200':
+          description: Authenticated
+        '401':
+          description: Invalid credentials
+        '429':
+          description: Rate limited or account locked
+  /api/auth/logout:
+    post:
+      summary: Revoke current session and clear cookies
+      security:
+        - SessionCookieAuth: []
+          CsrfHeader: []
+      responses:
+        '200':
+          description: Logged out
+  /api/auth/forgot-password:
+    post:
+      summary: Initiate email password recovery (disabled by default -> 503)
+      responses:
+        '200':
+          description: Generic recovery acknowledgment
+        '503':
+          description: Password recovery disabled or unconfigured
+  /api/auth/reset-password:
+    post:
+      summary: Atomically consume reset token, update password, and revoke sessions
+      responses:
+        '200':
+          description: Password reset successful
+        '400':
+          description: Invalid/expired token or weak password
+        '503':
+          description: Password recovery disabled
+  /survey/{category}:
+    get:
+      summary: Fetch survey questions for STEM, CREATIVE, FINANCE, or MEDICAL
+      parameters:
+        - name: category
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [STEM, CREATIVE, FINANCE, MEDICAL]
+      responses:
+        '200':
+          description: Survey question list
+  /recommend:
+    post:
+      summary: Generate authoritative rule-based career recommendations
+      responses:
+        '200':
+          description: Career recommendations and optional experimental ML preview
+  /api/cwi:
+    post:
+      summary: Compute deterministic CareerWave Index (0-100)
+      responses:
+        '200':
+          description: CWI score and fit label
+        '400':
+          description: Invalid inputs
+  /api/scout:
+    post:
+      summary: Scout AI career assistant (JSON or SSE stream, offline fallback)
+      security:
+        - SessionCookieAuth: []
+          CsrfHeader: []
+      responses:
+        '200':
+          description: AI or offline fallback reply
+        '400':
+          description: Validation error
+        '401':
+          description: Authentication required
+        '415':
+          description: Unsupported Media Type
+        '500':
+          description: Unexpected Scout error
+  /download/pdf:
+    post:
+      summary: Generate CareerWave PDF report synchronously or enqueue async task
+      security:
+        - SessionCookieAuth: []
+          CsrfHeader: []
+      responses:
+        '200':
+          description: PDF binary stream
+        '202':
+          description: Async PDF task queued
+        '401':
+          description: Authentication required
+  /download/pdf/status/{task_id}:
+    get:
+      summary: Check async PDF task status (owner-only)
+      security:
+        - SessionCookieAuth: []
+      parameters:
+        - name: task_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Task status
+        '403':
+          description: Forbidden (different user)
+        '404':
+          description: Task not found
+  /download/pdf/result/{task_id}:
+    get:
+      summary: Download completed async PDF report (owner-only)
+      security:
+        - SessionCookieAuth: []
+      parameters:
+        - name: task_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: PDF binary attachment
+        '403':
+          description: Forbidden (different user)
+        '404':
+          description: Result not ready or missing
