@@ -157,9 +157,17 @@ function handleAuthError(response) {
             profileDropdown.style.setProperty('z-index', '2147483647', 'important');
             profileIcon.setAttribute('aria-expanded', 'true');
         }
+        if (!profileIcon.hasAttribute('tabindex')) profileIcon.setAttribute('tabindex', '0');
+        if (!profileIcon.hasAttribute('role')) profileIcon.setAttribute('role', 'button');
         profileIcon.setAttribute('aria-haspopup', 'true');
         profileIcon.setAttribute('aria-expanded', 'false');
         profileIcon.addEventListener('click', positionDropdown, true);
+        profileIcon.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                profileIcon.click();
+            }
+        });
 
         // Escape-key dismissal & keyboard focus return
         document.addEventListener('keydown', function (e) {
@@ -705,15 +713,24 @@ window.onload = function() {
   const form = document.getElementById('cwiForm');
   if (!form) return;
   const careerSelect = document.createElement('select');
+  careerSelect.id = 'cwiCareerSelect';
   careerSelect.name = 'career';
   careerSelect.className = 'input';
+  careerSelect.setAttribute('aria-label', 'Career Name');
   careerOptions.forEach(c => {
     const opt = document.createElement('option');
     opt.value = c;
     opt.textContent = c;
     careerSelect.appendChild(opt);
   });
-  form.querySelector('label').replaceWith(careerSelect);
+  const careerLabel = form.querySelector('#careerLabel') || form.querySelector('label');
+  const oldInput = careerLabel ? careerLabel.querySelector('input[name="career"]') : null;
+  if (oldInput) {
+    careerLabel.setAttribute('for', 'cwiCareerSelect');
+    oldInput.replaceWith(careerSelect);
+  } else if (careerLabel) {
+    careerLabel.replaceWith(careerSelect);
+  }
 
     // Do not hide autofilled inputs; keep them visible for form validation
 

@@ -43,7 +43,7 @@
 - [x] **Task 3:** Responsive layouts (`390x844` mobile overflow fixes) and WCAG 2.2 AA accessibility improvements (`FE-03`, `FE-04`, `FE-07` resolved; `tests/test_frontend_accessibility.py`, `tests/test_responsive_contracts.py`).
 - [x] **Task 4:** Auth, survey, recommendation, and CWI (`fit_score.html` CSRF, `index.html` notification) integration fixes (`FE-01`, `FE-02` resolved; `cwApiRequest`, `cwExtractErrorMessage`, `tests/test_frontend_api_integration.py`, `tests/test_frontend_auth_contracts.py`).
 - [x] **Task 5:** Interactive tool UX, CDN offline resilience, loading, empty, and error states (`FE-06` resolved; `profile-avatar.svg`, `dashboard.html` -> `data_dashboard.html`, `defer` CDNs + table/print fallbacks, Scout lock/timeout/empty-state, `tests/test_dashboard_consolidation.py`, `tests/test_frontend_cdn_resilience.py`, `tests/test_interactive_tool_contracts.py`).
-- [ ] **Task 6:** Browser end-to-end verification and Phase 4 closure.
+- [x] **Task 6:** Browser end-to-end verification and Phase 4 closure (`tests/e2e/`, `requirements-dev.txt`, CI `browser-e2e` job, `FE-08`/`FE-09` resolved, `docs/PHASE4_COMPLETION_REPORT.md`, `docs/PHASE5_IMPLEMENTATION_PLAN.md`).
 
 ## Phase 5: Database and Infrastructure
 - [ ] Evaluate SQLite vs PostgreSQL for production; implement durable storage and migrations.

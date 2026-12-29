@@ -163,7 +163,14 @@
         e.preventDefault();
         const fd = new FormData(this);
         const body = {};
-        fd.forEach((v, k) => body[k] = v);
+        fd.forEach((v, k) => {
+            const val = typeof v === 'string' ? v.trim() : v;
+            if ((k === 'marks_10th' || k === 'marks_12th') && val === '') {
+                body[k] = null;
+            } else {
+                body[k] = val;
+            }
+        });
         try {
             const csrf = await getCsrfToken();
             const res = await fetch('/api/auth/profile', {

@@ -773,8 +773,12 @@ def update_profile(user_id: int, data: dict) -> dict:
     # Validate numeric mark fields
     for field in ("marks_10th", "marks_12th"):
         if field in fields:
+            raw_val = fields[field]
+            if raw_val is None or (isinstance(raw_val, str) and not raw_val.strip()):
+                fields[field] = None
+                continue
             try:
-                v = float(fields[field])
+                v = float(raw_val)
             except (TypeError, ValueError):
                 raise ValueError(f"{field} must be a number between 0 and 100")
             if not (0.0 <= v <= 100.0):

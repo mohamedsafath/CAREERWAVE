@@ -76,3 +76,10 @@ artifacts/
 .vscode/
 *.swp
 *~
+
+# Browser E2E & Playwright artifacts
+.playwright/
+playwright-report/
+test-results/
+screenshots/
+e2e-artifacts/

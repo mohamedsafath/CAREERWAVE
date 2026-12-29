@@ -1,0 +1,4 @@
+# Development & Browser E2E Testing Dependencies (not required for production runtime)
+playwright==1.66.1
+pytest-playwright==0.10.0
+axe-playwright-python==0.1.10
