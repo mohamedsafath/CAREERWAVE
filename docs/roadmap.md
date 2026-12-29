@@ -23,8 +23,8 @@
 
 ## Phase 3: Backend Completion — NEXT
 ### Mandatory Release Requirements
-- [ ] **Task 1:** Full Flask endpoint inventory & backend audit (`CAREERWAVEE/CW/api/app.py`, `routers/auth.py`, `routers/counselor.py`, `routers/fit_score.py`).
-- [ ] **Task 2:** Authentication, session management, CSRF/XSS/authorization hardening on student records.
+- [x] **Task 1:** Full Flask endpoint inventory & backend audit (`scripts/audit_backend.py`, `docs/BACKEND_ARCHITECTURE_AUDIT.md`, `docs/API_ENDPOINT_INVENTORY.md`, `docs/BACKEND_SECURITY_AUDIT.md`, `docs/DATABASE_SCHEMA_AND_INTEGRITY.md`, `docs/PASSWORD_RECOVERY_DESIGN.md`, `docs/BACKEND_ISSUE_REGISTER.md`, `docs/PHASE3_IMPLEMENTATION_PLAN.md`).
+- [ ] **Task 2:** Authentication, session management, authorization/IDOR hardening on AI, PDF, and behavioral endpoints, and security headers.
 - [ ] **Task 3:** Secure email-based password recovery (hashed OTP, expiry, one-time use, rate limits, session revocation).
 - [ ] **Task 4:** Input validation, consistent JSON error handling, and database integrity checks.
 - [ ] **Task 5:** Backend regression test suite expansion.
