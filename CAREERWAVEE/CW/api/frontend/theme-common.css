@@ -787,3 +787,90 @@ body.light-mode .msg.user .msg-avatar {
     background: rgba(62, 201, 231, 0.16);
     font-weight: 600;
 }
+
+/* ============================================================================
+ * Responsive Foundations, Touch Targets & Reduced Motion (Phase 4, Task 3)
+ * ============================================================================ */
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
+html, body {
+    max-width: 100%;
+    overflow-x: hidden;
+}
+
+.cw-skip-link {
+    position: absolute;
+    left: -9999px;
+    top: 8px;
+    background: var(--cw-accent);
+    color: #0f1117;
+    padding: 10px 16px;
+    border-radius: var(--cw-radius-sm);
+    font-weight: 700;
+    z-index: 10000;
+    text-decoration: none;
+}
+
+.cw-skip-link:focus {
+    left: 12px;
+    outline: 3px solid #ffffff;
+}
+
+:focus-visible {
+    outline: 2px solid var(--cw-accent);
+    outline-offset: 2px;
+}
+
+.cw-table-wrap,
+.cw-chart-wrap,
+.cw-mindmap-wrap {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+.cw-btn,
+button,
+input[type="submit"],
+.eye-btn {
+    min-height: 40px;
+}
+
+@media (max-width: 768px) {
+    .cw-container {
+        padding: 0 12px;
+    }
+    .cw-card {
+        padding: 20px 16px;
+    }
+    .navbar {
+        padding: 12px 14px !important;
+    }
+    .navbar-links {
+        gap: 8px;
+    }
+    .navbar-links a {
+        margin-left: 0 !important;
+        padding: 8px 10px;
+    }
+    .container {
+        margin: 24px auto !important;
+        padding: 16px !important;
+    }
+    canvas, svg, img {
+        max-width: 100%;
+        height: auto;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}

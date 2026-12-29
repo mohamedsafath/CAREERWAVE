@@ -151,3 +151,9 @@ Chronological record of verified engineering milestones, environment checks, and
 - Added Escape-key dismissal and `aria-expanded` synchronization on `#profile_dropdown`, `initActiveNav()`, `cwShowAlert()`, and `cwSetLoading()` in `script.js`.
 - Added `CAREERWAVEE/tests/test_design_system.py` (3 tests) and updated `.github/workflows/ci.yml` (27 test modules).
 - Published `docs/FRONTEND_DESIGN_SYSTEM.md`, `docs/SHARED_UI_COMPONENTS.md`, `docs/FRONTEND_COMPONENT_MIGRATION.md`, and `docs/FRONTEND_VISUAL_REGRESSION_REPORT.md`.
+
+## 2026-12-29 — Phase 4, Task 3: Responsive Layouts & WCAG 2.2 AA Accessibility Improvements
+- Fixed `styles.css` syntax error inside `.chat-input-bar`, replaced `overflow: hidden` with `overflow-x: hidden`, and made `.navbar` / `.navbar-links` wrap cleanly on small viewports.
+- Added `<main>`, `<h1>`, `<label for>` / `aria-label` associations (`0` unlabeled inputs across all `18` pages), `.cw-skip-link`, `:focus-visible`, `@media (prefers-reduced-motion: reduce)`, `.cw-table-wrap` (`admin.html`), `.cw-chart-wrap` (`dashboard.html`, `data_dashboard.html`), `.cw-mindmap-wrap` (`career_mindmap.html`), and `@media (max-width: 480px)` + `.btn { margin: 0 }` on auth pages (`FE-03`, `FE-04`, `FE-07` resolved).
+- Added `tests/test_frontend_accessibility.py` and `tests/test_responsive_contracts.py`, and updated `.github/workflows/ci.yml` (29 test modules).
+- Published `docs/FRONTEND_RESPONSIVE_IMPLEMENTATION.md`, `docs/FRONTEND_ACCESSIBILITY_IMPROVEMENTS.md`, `docs/FRONTEND_ACCESSIBILITY_TEST_REPORT.md`, and `docs/FRONTEND_VIEWPORT_VERIFICATION.md`.

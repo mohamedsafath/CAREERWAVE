@@ -26,11 +26,11 @@
 body {
     margin: 0;
     padding: 0;
-    font-family: 'Poppins', sans-serif;
+    font-family: 'Poppins', 'Segoe UI', system-ui, sans-serif;
     background: linear-gradient(135deg, #0B0F1A, #111A2A);
     color: white;
-    height: 100vh;
-    overflow: hidden;
+    min-height: 100vh;
+    overflow-x: hidden;
 }
 body.light-mode {
     background: #f7f8fc !important;
@@ -56,11 +56,14 @@ h1, h2, h3 {
 /* NAVBAR */
 .navbar {
     width: 100%;
-    padding: 20px 0;
+    padding: 14px 20px;
     background: rgba(255, 255, 255, 0.03);
     display: flex;
-    justify-content: flex-start;
+    flex-wrap: wrap;
+    justify-content: space-between;
     align-items: center;
+    gap: 12px;
+    box-sizing: border-box;
     -webkit-backdrop-filter: blur(10px);
     backdrop-filter: blur(10px);
     border-bottom: 1px solid rgba(255, 255, 255, 0.08);
@@ -87,11 +90,18 @@ h1, h2, h3 {
     color: #69a6ff;
 }
 
+.navbar-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px;
+}
+
 .navbar-links a {
     color: #c9d3ff;
-    margin-left: 110px; /* Further increase gap from logo/heading */
     text-decoration: none;
     transition: 0.3s ease;
+    padding: 6px 10px;
 }
 
 .navbar-links a:hover {
@@ -262,18 +272,19 @@ body {
     display: flex;
     align-items: center;
     justify-content: center;
-/* Center and enlarge profile icon */
-.profile-icon-img {
-    display: block;
-    margin-left: 32px; /* Increase left margin for more space from Sign Up */
-    width: 40px;
-    height: 40px;
-}
-    height: 50px;
+    min-height: 50px;
     background: rgba(0,0,0,0.5);
     border-radius: 12px;
     box-shadow: 0 0 10px #00fff7;
     padding: 0.5rem;
+    box-sizing: border-box;
+}
+
+/* Center and enlarge profile icon */
+.profile-icon-img {
+    display: block;
+    width: 40px;
+    height: 40px;
 }
 
 #userInput {

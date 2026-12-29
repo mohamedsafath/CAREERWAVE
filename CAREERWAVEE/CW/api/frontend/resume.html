@@ -91,26 +91,27 @@
     </div>
   </div>
 
-  <div class="resume-container">
-    <div class="resume-title">Resume Builder Guide</div>
+  <main id="main-content">
+<div class="resume-container">
+    <h1 class="resume-title">Resume Builder Guide</h1>
     <div id="resumeGuide">
       <div class="resume-section" id="step1">
         <h3>Step 1: Personal Details</h3>
-        <input type="text" id="name" placeholder="Full Name" required />
-        <input type="email" id="email" placeholder="Email" required />
-        <input type="text" id="phone" placeholder="Phone Number" required />
+        <input type="text" id="name" placeholder="Full Name" required / aria-label="Full Name">
+        <input type="email" id="email" placeholder="Email" required / aria-label="Email Address">
+        <input type="text" id="phone" placeholder="Phone Number" required / aria-label="Phone Number">
         <button class="resume-btn" onclick="nextStep(1)">Next</button>
       </div>
       <div class="resume-section" id="step2" style="display:none;">
         <h3>Step 2: Education</h3>
-        <textarea id="education" placeholder="E.g. BSc in Computer Science, XYZ University, 2022"></textarea>
+        <textarea id="education" placeholder="E.g. BSc in Computer Science, XYZ University, 2022" aria-label="Education"></textarea>
         <button class="resume-btn" onclick="prevStep(2)">Back</button>
         <button class="resume-btn" onclick="nextStep(2)">Next</button>
       </div>
       <div class="resume-section" id="step3" style="display:none;">
         <h3>Step 3: Objective</h3>
-        <p class="career-hint">Target career (optional, improves AI suggestions): <input type="text" id="target_career" placeholder="e.g. Software Engineer" style="display:inline;width:220px;margin:0;"></p>
-        <textarea id="objective" placeholder="E.g. To obtain a challenging position as a Computer Science undergraduate..."></textarea>
+        <p class="career-hint">Target career (optional, improves AI suggestions): <input type="text" id="target_career" placeholder="e.g. Software Engineer" style="display:inline;width:220px;margin:0;" aria-label="Target Career"></p>
+        <textarea id="objective" placeholder="E.g. To obtain a challenging position as a Computer Science undergraduate..." aria-label="Career Objective"></textarea>
         <button class="ai-enhance-btn" onclick="enhanceSection('objective','objective')">✨ Enhance with AI</button>
         <div class="ai-hint" id="hint_objective"></div>
         <button class="resume-btn" onclick="prevStep(3)">Back</button>
@@ -118,7 +119,7 @@
       </div>
       <div class="resume-section" id="step4" style="display:none;">
         <h3>Step 4: Skills</h3>
-        <textarea id="skills" placeholder="E.g. Python, Data Analysis, Communication"></textarea>
+        <textarea id="skills" placeholder="E.g. Python, Data Analysis, Communication" aria-label="Skills"></textarea>
         <button class="ai-enhance-btn" onclick="enhanceSection('skills','skills')">✨ Enhance with AI</button>
         <div class="ai-hint" id="hint_skills"></div>
         <button class="resume-btn" onclick="prevStep(4)">Back</button>
@@ -126,7 +127,7 @@
       </div>
       <div class="resume-section" id="step5" style="display:none;">
         <h3>Step 5: Projects</h3>
-        <textarea id="projects" placeholder="E.g. Science Fair Project, Website Development, Robotics Club..."></textarea>
+        <textarea id="projects" placeholder="E.g. Science Fair Project, Website Development, Robotics Club..." aria-label="Projects"></textarea>
         <button class="ai-enhance-btn" onclick="enhanceSection('projects','projects')">✨ Enhance with AI</button>
         <div class="ai-hint" id="hint_projects"></div>
         <button class="resume-btn" onclick="prevStep(5)">Back</button>
@@ -134,19 +135,19 @@
       </div>
       <div class="resume-section" id="step6" style="display:none;">
         <h3>Step 6: Certifications</h3>
-        <textarea id="certifications" placeholder="E.g. Python Certification, Olympiad, Online Courses..."></textarea>
+        <textarea id="certifications" placeholder="E.g. Python Certification, Olympiad, Online Courses..." aria-label="Certifications"></textarea>
         <button class="resume-btn" onclick="prevStep(6)">Back</button>
         <button class="resume-btn" onclick="nextStep(6)">Next</button>
       </div>
       <div class="resume-section" id="step7" style="display:none;">
         <h3>Step 7: Extracurricular Activities</h3>
-        <textarea id="extracurriculars" placeholder="E.g. Sports, Music, Debate Club, Volunteer Work..."></textarea>
+        <textarea id="extracurriculars" placeholder="E.g. Sports, Music, Debate Club, Volunteer Work..." aria-label="Extracurricular Activities"></textarea>
         <button class="resume-btn" onclick="prevStep(7)">Back</button>
         <button class="resume-btn" onclick="nextStep(7)">Next</button>
       </div>
       <div class="resume-section" id="step8" style="display:none;">
         <h3>Step 8: Achievements</h3>
-        <textarea id="achievements" placeholder="E.g. School Topper, Science Olympiad Winner..."></textarea>
+        <textarea id="achievements" placeholder="E.g. School Topper, Science Olympiad Winner..." aria-label="Achievements"></textarea>
         <button class="ai-enhance-btn" onclick="enhanceSection('achievements','achievements')">✨ Enhance with AI</button>
         <div class="ai-hint" id="hint_achievements"></div>
         <button class="resume-btn" onclick="prevStep(8)">Back</button>
@@ -154,7 +155,7 @@
       </div>
       <div class="resume-section" id="step9" style="display:none;">
         <h3>Step 9: References</h3>
-        <textarea id="references" placeholder="E.g. Mr. John Doe, Teacher, XYZ School, johndoe@email.com"></textarea>
+        <textarea id="references" placeholder="E.g. Mr. John Doe, Teacher, XYZ School, johndoe@email.com" aria-label="References"></textarea>
         <button class="resume-btn" onclick="prevStep(9)">Back</button>
         <button class="resume-btn" onclick="finishResume()">Finish & Preview</button>
       </div>
@@ -370,5 +371,6 @@
     }
   </script>
   <script src="script.js"></script>
+</main>
 </body>
 </html>

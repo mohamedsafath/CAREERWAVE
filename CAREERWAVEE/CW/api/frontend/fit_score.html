@@ -1122,7 +1122,8 @@
         </div>
     </div>
 
-    <div class="container">
+    <main id="main-content">
+<div class="container">
         <!-- Header -->
         <div class="header">
             <h1>Career Fit Score</h1>
@@ -1136,27 +1137,27 @@
                 <div class="card-title">Student Details</div>
 
                 <div class="form-group">
-                    <label>Full Name</label>
+                    <label for="studentName">Full Name</label>
                     <input type="text" id="studentName" placeholder="Enter your full name">
                 </div>
 
                 <div class="form-group">
-                    <label>Student ID</label>
+                    <label for="studentId">Student ID</label>
                     <input type="text" id="studentId" placeholder="Enter your student ID">
                 </div>
 
                 <div class="form-group">
-                    <label>10th Class Marks (%)</label>
+                    <label for="marks10th">10th Class Marks (%)</label>
                     <input type="number" id="marks10th" placeholder="Enter % (0-100)" min="0" max="100">
                 </div>
 
                 <div class="form-group">
-                    <label>12th Class Marks (%)</label>
+                    <label for="marks12th">12th Class Marks (%)</label>
                     <input type="number" id="marks12th" placeholder="Enter % (0-100)" min="0" max="100">
                 </div>
 
                 <div class="form-group">
-                    <label>Subject Preference</label>
+                    <label for="subjectPreference">Subject Preference</label>
                     <select id="subjectPreference" title="Select your subject preference area">
                         <option value="">Select subject area</option>
                         <option value="computer-science">Computer Science</option>
@@ -1167,7 +1168,7 @@
                 </div>
 
                 <div class="form-group">
-                    <label>Learning Speed</label>
+                    <label for="learningSpeed">Learning Speed</label>
                     <select id="learningSpeed" title="Select your learning pace">
                         <option value="">Select pace</option>
                         <option value="fast">Fast Learner</option>
@@ -1177,7 +1178,7 @@
                 </div>
 
                 <div class="form-group">
-                    <label>Career of Interest</label>
+                    <label for="targetCareer">Career of Interest</label>
                     <input type="text" id="targetCareer" placeholder="e.g., Data Scientist, Engineer, Teacher">
                 </div>
 
@@ -1216,37 +1217,37 @@
                 <h3>Technical & Soft Skills (Rate 0-10)</h3>
 
                 <div class="form-group">
-                    <label>Programming</label>
+                    <label for="programming">Programming</label>
                     <input type="range" id="programming" min="0" max="10" value="5" title="Programming skill level">
                     <small id="programmingVal">5/10</small>
                 </div>
 
                 <div class="form-group">
-                    <label>Data Analysis</label>
+                    <label for="dataAnalysis">Data Analysis</label>
                     <input type="range" id="dataAnalysis" min="0" max="10" value="5" title="Data analysis skill level">
                     <small id="dataAnalysisVal">5/10</small>
                 </div>
 
                 <div class="form-group">
-                    <label>Communication</label>
+                    <label for="communication">Communication</label>
                     <input type="range" id="communication" min="0" max="10" value="5" title="Communication skill level">
                     <small id="communicationVal">5/10</small>
                 </div>
 
                 <div class="form-group">
-                    <label>Teamwork</label>
+                    <label for="teamwork">Teamwork</label>
                     <input type="range" id="teamwork" min="0" max="10" value="5" title="Teamwork skill level">
                     <small id="teamworkVal">5/10</small>
                 </div>
 
                 <div class="form-group">
-                    <label>Leadership</label>
+                    <label for="leadership">Leadership</label>
                     <input type="range" id="leadership" min="0" max="10" value="5" title="Leadership skill level">
                     <small id="leadershipVal">5/10</small>
                 </div>
 
                 <div class="form-group">
-                    <label>Problem Solving</label>
+                    <label for="problemSolving">Problem Solving</label>
                     <input type="range" id="problemSolving" min="0" max="10" value="5" title="Problem solving skill level">
                     <small id="problemSolvingVal">5/10</small>
                 </div>
@@ -1258,31 +1259,31 @@
             <div id="interests" class="tab-content">
                 <h3>What Interests You?</h3>
 
-                <label class="label-spaced">Select all that apply:</label>
+                <label for="explorationDepth" class="label-spaced">Select all that apply:</label>
                 <div class="checkbox-group">
                     <div class="checkbox-item">
-                        <input type="checkbox" id="interest_problem" value="problem-solving"> Problem-solving
+                        <input type="checkbox" id="interest_problem" value="problem-solving" aria-label="Interest: Problem-solving"> Problem-solving
                     </div>
                     <div class="checkbox-item">
-                        <input type="checkbox" id="interest_creativity" value="creativity"> Creativity
+                        <input type="checkbox" id="interest_creativity" value="creativity" aria-label="Interest: Creativity"> Creativity
                     </div>
                     <div class="checkbox-item">
-                        <input type="checkbox" id="interest_helping" value="helping_people"> Helping People
+                        <input type="checkbox" id="interest_helping" value="helping_people" aria-label="Interest: Helping others"> Helping People
                     </div>
                     <div class="checkbox-item">
-                        <input type="checkbox" id="interest_technology" value="technology"> Technology
+                        <input type="checkbox" id="interest_technology" value="technology" aria-label="Interest: Technology"> Technology
                     </div>
                     <div class="checkbox-item">
-                        <input type="checkbox" id="interest_business" value="business"> Business
+                        <input type="checkbox" id="interest_business" value="business" aria-label="Interest: Business"> Business
                     </div>
                     <div class="checkbox-item">
-                        <input type="checkbox" id="interest_communication" value="communication"> Communication
+                        <input type="checkbox" id="interest_communication" value="communication" aria-label="Interest: Communication"> Communication
                     </div>
                     <div class="checkbox-item">
-                        <input type="checkbox" id="interest_numbers" value="numbers"> Numbers/Analysis
+                        <input type="checkbox" id="interest_numbers" value="numbers" aria-label="Interest: Numbers"> Numbers/Analysis
                     </div>
                     <div class="checkbox-item">
-                        <input type="checkbox" id="interest_arts" value="arts"> Arts/Design
+                        <input type="checkbox" id="interest_arts" value="arts" aria-label="Interest: Arts"> Arts/Design
                     </div>
                 </div>
 
@@ -1293,7 +1294,7 @@
                 </div>
 
                 <div class="form-group">
-                    <label>Consistency of your interest (0-100)</label>
+                    <label for="consistency">Consistency of your interest (0-100)</label>
                     <input type="range" id="consistency" min="0" max="100" value="50">
                     <small id="consistencyVal">50/100</small>
                 </div>
@@ -1306,12 +1307,12 @@
                 <h3>Your Work Style</h3>
 
                 <div class="form-group">
-                    <label>Team vs Solo Work</label>
+                    <label for="structure">Team vs Solo Work</label>
                     <div class="slider-labels">
                         <span>Solo Work</span>
                         <span>Team Work</span>
                     </div>
-                    <input type="range" id="teamPreference" min="0" max="10" value="5">
+                    <input type="range" id="teamPreference" min="0" max="10" value="5" aria-label="Team preference (Solo vs Team Work)">
                 </div>
 
                 <div class="form-group">
@@ -1324,7 +1325,7 @@
                 </div>
 
                 <div class="form-group">
-                    <label>Risk Tolerance</label>
+                    <label for="riskTolerance">Risk Tolerance</label>
                     <select id="riskTolerance">
                         <option value="">Select level</option>
                         <option value="risk-averse">Risk-Averse (Stability First)</option>
@@ -1334,7 +1335,7 @@
                 </div>
 
                 <div class="form-group">
-                    <label>Stress Tolerance (0-100)</label>
+                    <label for="stressTolerance">Stress Tolerance (0-100)</label>
                     <input type="range" id="stressTolerance" min="0" max="100" value="50">
                     <small id="stressToleranceVal">50/100</small>
                 </div>
@@ -1347,19 +1348,19 @@
                 <h3>Your Thinking Style</h3>
 
                 <div class="form-group">
-                    <label>Logical Thinking (0-10)</label>
+                    <label for="logical">Logical Thinking (0-10)</label>
                     <input type="range" id="logical" min="0" max="10" value="5">
                     <small id="logicalVal">5/10</small>
                 </div>
 
                 <div class="form-group">
-                    <label>Creative Thinking (0-10)</label>
+                    <label for="creative">Creative Thinking (0-10)</label>
                     <input type="range" id="creative" min="0" max="10" value="5">
                     <small id="creativeVal">5/10</small>
                 </div>
 
                 <div class="form-group">
-                    <label>Analytical Thinking (0-10)</label>
+                    <label for="analytical">Analytical Thinking (0-10)</label>
                     <input type="range" id="analytical" min="0" max="10" value="5">
                     <small id="analyticalVal">5/10</small>
                 </div>
@@ -1372,25 +1373,25 @@
                 <h3>Your Context</h3>
 
                 <div class="form-group">
-                    <label>Family Expectations Alignment (0-100)</label>
+                    <label for="familyExpectations">Family Expectations Alignment (0-100)</label>
                     <input type="range" id="familyExpectations" min="0" max="100" value="70">
                     <small id="familyExpectationsVal">70/100</small>
                 </div>
 
                 <div class="form-group">
-                    <label>Geographic Opportunities (0-100)</label>
+                    <label for="geoOpportunities">Geographic Opportunities (0-100)</label>
                     <input type="range" id="geoOpportunities" min="0" max="100" value="70">
                     <small id="geoOpportunitiesVal">70/100</small>
                 </div>
 
                 <div class="form-group">
-                    <label>Financial Feasibility (0-100)</label>
+                    <label for="financial">Financial Feasibility (0-100)</label>
                     <input type="range" id="financial" min="0" max="100" value="70">
                     <small id="financialVal">70/100</small>
                 </div>
 
                 <div class="form-group">
-                    <label>Cultural Alignment (0-100)</label>
+                    <label for="cultural">Cultural Alignment (0-100)</label>
                     <input type="range" id="cultural" min="0" max="100" value="70">
                     <small id="culturalVal">70/100</small>
                 </div>
@@ -2295,5 +2296,6 @@
         });
     </script>
     <script src="script.js"></script>
+</main>
 </body>
 </html>

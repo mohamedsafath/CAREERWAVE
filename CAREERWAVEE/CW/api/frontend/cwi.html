@@ -247,12 +247,12 @@
             <img id="profile_icon" src="https://cdn-icons-png.flaticon.com/512/149/149071.png" alt="Profile" />
             <div id="profile_dropdown">
                 <div class="profile-field">
-                    <label class="profile-label">Email</label>
-                    <input id="profile_email" type="email" value="user@email.com" class="profile-input" readonly title="Your email address" placeholder="Email address" />
+                    <label for="profile_email" class="profile-label">Email</label>
+                    <input id="profile_email" type="email" value="user@email.com" class="profile-input" readonly title="Your email address" placeholder="Email address" / aria-label="Account email">
                 </div>
                 <div class="profile-field">
-                    <label class="profile-label">Password</label>
-                    <input id="profile_password" type="password" value="password123" class="profile-input" readonly title="Your password" placeholder="Password" />
+                    <label for="profile_password" class="profile-label">Password</label>
+                    <input id="profile_password" type="password" value="password123" class="profile-input" readonly title="Your password" placeholder="Password" / aria-label="Account password">
                 </div>
                 <div class="profile-actions">
                     <button id="viewProfileBtn">View Profile Details</button>

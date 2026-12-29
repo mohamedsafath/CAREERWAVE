@@ -17,7 +17,11 @@
             align-items: center;
             justify-content: center;
         }
-        .wrapper { width: 100%; max-width: 440px; padding: 20px; }
+        .wrapper { width: 100%; max-width: 440px; padding: 20px; margin: 0 auto; }
+        @media (max-width: 480px) {
+            .wrapper { padding: 12px; }
+            .card { padding: 24px 18px; }
+        }
         .page-title {
             text-align: center;
             font-size: 1.8em;
@@ -62,6 +66,7 @@
         }
         .btn {
             width: 100%;
+            margin: 0;
             padding: 13px;
             border: none;
             border-radius: 10px;
@@ -110,28 +115,28 @@
     if (res.ok) window.location.replace('index.html');
   });
 </script>
-    <div class="wrapper">
-        <div class="page-title">Welcome Back</div>
+    <main class="wrapper">
+        <h1 class="page-title">Welcome Back</h1>
         <form id="loginForm" class="card">
             <div class="field">
-                <label>Email Address</label>
-                <input type="email" name="email" required placeholder="you@example.com">
+                <label for="loginEmail">Email Address</label>
+                <input type="email" id="loginEmail" name="email" required placeholder="you@example.com" autocomplete="email">
             </div>
             <div class="field">
-                <label>Password</label>
+                <label for="loginPw">Password</label>
                 <div class="pw-wrap">
-                    <input type="password" name="password" id="loginPw" required placeholder="Enter your password">
-                    <button type="button" class="eye-btn" onclick="togglePw('loginPw',this)" title="Show/hide password">&#128065;</button>
+                    <input type="password" name="password" id="loginPw" required placeholder="Enter your password" autocomplete="current-password">
+                    <button type="button" class="eye-btn" onclick="togglePw('loginPw',this)" title="Show/hide password" aria-label="Show or hide password">&#128065;</button>
                 </div>
             </div>
             <div class="forgot-link"><a href="forgot_password.html">Forgot password?</a></div>
             <button type="submit" class="btn">Login</button>
-            <div id="loginError"></div>
+            <div id="loginError" role="alert" aria-live="polite"></div>
         </form>
         <div class="link-row">
             Don't have an account? <a href="signup.html">Sign up</a>
         </div>
-    </div>
+    </main>
     <script>
         function togglePw(id, btn) {
             const inp = document.getElementById(id);

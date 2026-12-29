@@ -36,7 +36,8 @@
     </style>
 </head>
 <body>
-    <div class="container">
+    <main id="main-content">
+<div class="container">
         <h1>My Profile</h1>
         <div class="profile-card">
             <div class="email-display" id="emailDisplay">Loading...</div>
@@ -60,6 +61,7 @@
         </div>
     </div>
 
+    </main>
     <script>
     async function getCsrfToken() {
         const m = document.cookie.match(/(?:^|;\s*)csrf_token=([^;]+)/);
@@ -219,5 +221,6 @@
 
     document.addEventListener('DOMContentLoaded', () => { loadProfile(); });
     </script>
+</main>
 </body>
 </html>

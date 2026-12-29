@@ -256,8 +256,9 @@
     </nav>
 
     <div class="admin-container">
-      <div class="admin-header">
-        <div class="admin-title">Admin Panel</div>
+      <main id="main-content">
+<div class="admin-header">
+        <h1 class="admin-title">Admin Panel</h1>
         <div class="admin-subtitle">Tools, analytics, and user management for CareerWave</div>
       </div>
 
@@ -310,8 +311,8 @@
       <!-- ─── Users Tab ─── -->
       <div class="tab-panel" id="tab-users">
         <div class="users-toolbar">
-          <input type="text" id="userSearch" placeholder="Search by email or name...">
-          <select id="roleFilter">
+          <input type="text" id="userSearch" placeholder="Search by email or name..." aria-label="Search users by email or name">
+          <select id="roleFilter" aria-label="Filter users by role">
             <option value="all">All Roles</option>
             <option value="admin">Admins</option>
             <option value="student">Students</option>
@@ -319,7 +320,7 @@
           <span class="user-count" id="userCount"></span>
         </div>
         <div class="users-table-wrap">
-          <table class="users-table">
+          <div class="cw-table-wrap"><table class="users-table">
             <thead>
               <tr>
                 <th>User</th>
@@ -332,7 +333,7 @@
               </tr>
             </thead>
             <tbody id="usersBody"></tbody>
-          </table>
+          </table></div>
         </div>
       </div>
 
@@ -373,6 +374,7 @@
     </div>
   </div>
 
+</main>
   <div class="footer">CareerWave Admin &mdash; Restricted Access</div>
 
   <script>

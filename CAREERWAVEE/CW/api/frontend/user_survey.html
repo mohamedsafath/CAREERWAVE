@@ -77,14 +77,14 @@
     </div>
 
     <form class="survey-form" id="userSurveyForm">
-        <h2 id="formTitle">User Academic & Skills Survey</h2>
+        <main id="main-content"><h1 id="formTitle">User Academic & Skills Survey</h1>
         <label>10th Grade - English Marks <input type="number" name="marks_english_10" min="0" max="100" required></label>
         <label>10th Grade - Math Marks <input type="number" name="marks_math_10" min="0" max="100" required></label>
         <label>10th Grade - Science Marks <input type="number" name="marks_science_10" min="0" max="100" required></label>
         <label>10th Grade - Social Science Marks <input type="number" name="marks_social_10" min="0" max="100" required></label>
         <label>10th Grade - Language Marks <input type="number" name="marks_lang_10" min="0" max="100" required></label>
         <label>12th Group
-            <select name="group_12" id="group_12" required onchange="updateSubjects()">
+            <select name="group_12" id="group_12" required onchange="updateSubjects()" aria-label="12th Grade Subject Group">
                 <option value="">Select Group</option>
                 <option value="Science">Science (Maths/Biology)</option>
                 <option value="Commerce">Commerce</option>
@@ -237,5 +237,6 @@
         };
     </script>
     <script src="script.js"></script>
+</main>
 </body>
 </html>
