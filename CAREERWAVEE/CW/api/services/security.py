@@ -96,9 +96,12 @@ def enforce_csrf_before_request():
         return None
     if request.path in _CSRF_EXEMPT_PATHS:
         return None
-    # Only enforce CSRF when a browser session cookie is used (or when no Bearer header is sent with cookie).
+    # Enforce CSRF when a browser session cookie is used, or when a csrf_token
+    # cookie is present on password-recovery mutations.
     has_session_cookie = bool(request.cookies.get("session_token"))
-    if not has_session_cookie:
+    is_recovery_mutation = request.path in ("/api/auth/forgot-password", "/api/auth/reset-password")
+    has_csrf_cookie = bool(request.cookies.get(CSRF_COOKIE_NAME))
+    if not has_session_cookie and not (is_recovery_mutation and has_csrf_cookie):
         return None
 
     cookie_csrf = request.cookies.get(CSRF_COOKIE_NAME, "")
@@ -127,16 +130,25 @@ def apply_security_headers(response: Response, *, secure_cookies: bool = False) 
     """Attach standard browser security headers and private cache-control."""
     response.headers.setdefault("X-Content-Type-Options", "nosniff")
     response.headers.setdefault("X-Frame-Options", "DENY")
-    response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
-    response.headers.setdefault("Permissions-Policy", "geolocation=(), microphone=(), camera=()")
-
-    if any(request.path.startswith(p) for p in _PRIVATE_CACHE_PREFIXES):
+    is_recovery_route = request.path in (
+        "/forgot_password.html",
+        "/api/auth/forgot-password",
+        "/api/auth/reset-password",
+    )
+    if is_recovery_route:
+        response.headers["Referrer-Policy"] = "no-referrer"
         response.headers["Cache-Control"] = "no-store, private"
+    else:
+        response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+        if any(request.path.startswith(p) for p in _PRIVATE_CACHE_PREFIXES):
+            response.headers["Cache-Control"] = "no-store, private"
+
+    response.headers.setdefault("Permissions-Policy", "geolocation=(), microphone=(), camera=()")
 
     if secure_cookies and request.is_secure:
         response.headers.setdefault("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
 
-    if request.method == "GET" and not request.cookies.get(CSRF_COOKIE_NAME) and request.path in ("/", "/index.html", "/login.html", "/signup.html"):
+    if request.method == "GET" and not request.cookies.get(CSRF_COOKIE_NAME) and request.path in ("/", "/index.html", "/login.html", "/signup.html", "/forgot_password.html"):
         issue_csrf_cookie(response, secure=secure_cookies or request.is_secure)
 
     return response

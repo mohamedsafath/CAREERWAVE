@@ -109,3 +109,12 @@ Chronological record of verified engineering milestones, environment checks, and
 - Removed all `localStorage` `authToken` / `Authorization: Bearer` usage across frontend HTML/JS, added `cwGetCsrfToken()` and `cwEscapeHtml()` XSS escaping, and updated `.env.example` and `.github/workflows/ci.yml`.
 - Added `CAREERWAVEE/tests/test_security_hardening.py` (21 tests) and updated `test_async_pdf_and_fallback.py` (`test_pdf_download_generation` authenticates before `POST /download/pdf`).
 - Published `docs/AUTHENTICATION_ARCHITECTURE.md`, `docs/SESSION_SECURITY.md`, `docs/AUTHORIZATION_POLICY.md`, `docs/CSRF_AND_BROWSER_SECURITY.md`, and `docs/PDF_TASK_SECURITY.md`.
+
+## 2026-12-29 — Phase 3, Task 3: Secure Email-Based Password Recovery & Session Revocation
+- Added `user_sessions` and `password_reset_tokens` tables with indexes and `ON DELETE CASCADE` in `database.py`, preserving legacy `users` and `otp_codes` compatibility.
+- Implemented atomic `BEGIN IMMEDIATE` single-use token consumption (`consume_password_reset_token`), bcrypt password update, prior-token invalidation, and full multi-session revocation (`revoke_all_user_sessions`).
+- Created `services/email_service.py` (`DisabledEmailProvider`, `MockEmailProvider`, `SMTPEmailProvider`) and `services/password_recovery.py` (disabled by default via `CAREERWAVE_PASSWORD_RESET_ENABLED=false`, `secrets.token_urlsafe(32)`, SHA-256 digest storage, generic non-enumerating responses, bounded IP/account rate limiting, `CAREERWAVE_PUBLIC_BASE_URL` link construction).
+- Wired `/api/auth/forgot-password` and `/api/auth/reset-password` in `routers/auth.py`, added `Referrer-Policy: no-referrer` + `Cache-Control: no-store, private` + recovery CSRF protection in `services/security.py`, updated `frontend/forgot_password.html` (memory-only token extraction + `history.replaceState`), and updated `.env.example` and `.github/workflows/ci.yml`.
+- Added `CAREERWAVEE/tests/test_password_recovery.py` (9 tests, including concurrent single-use verification and 14-step E2E mock recovery).
+- Published `docs/PASSWORD_RECOVERY_IMPLEMENTATION.md`, `docs/EMAIL_PROVIDER_CONFIGURATION.md`, and `docs/PASSWORD_RECOVERY_SECURITY_TESTS.md`.
+- **BE-01 Status:** Implementation and offline security tests complete locally; production activation remains intentionally disabled (`503`) until live SMTP delivery is configured and verified.

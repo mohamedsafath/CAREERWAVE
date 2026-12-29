@@ -110,6 +110,30 @@ def init_db():
             snapshot_json TEXT NOT NULL,
             created_at    TEXT DEFAULT (datetime('now'))
         );
+
+        CREATE TABLE IF NOT EXISTS user_sessions (
+            id           INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id      INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+            token_digest TEXT    UNIQUE NOT NULL,
+            created_at   TEXT    DEFAULT (datetime('now')),
+            expires_at   TEXT    NOT NULL,
+            revoked_at   TEXT
+        );
+        CREATE INDEX IF NOT EXISTS idx_user_sessions_user_id ON user_sessions(user_id);
+        CREATE INDEX IF NOT EXISTS idx_user_sessions_expires ON user_sessions(expires_at);
+
+        CREATE TABLE IF NOT EXISTS password_reset_tokens (
+            id              INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id         INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+            token_digest    TEXT    UNIQUE NOT NULL,
+            created_at      TEXT    DEFAULT (datetime('now')),
+            expires_at      TEXT    NOT NULL,
+            consumed_at     TEXT,
+            invalidated_at  TEXT,
+            request_ip_hash TEXT    DEFAULT ''
+        );
+        CREATE INDEX IF NOT EXISTS idx_prt_user_id ON password_reset_tokens(user_id);
+        CREATE INDEX IF NOT EXISTS idx_prt_expires_at ON password_reset_tokens(expires_at);
     """)
     conn.commit()
     # Add columns if missing (for existing databases)
@@ -167,6 +191,10 @@ def create_session_token(user_id: int) -> str:
     digest = _hash_session_token(token)
     conn = get_db()
     conn.execute(
+        "INSERT INTO user_sessions (user_id, token_digest, expires_at) VALUES (?, ?, datetime('now', '+7 days'))",
+        (user_id, digest),
+    )
+    conn.execute(
         "UPDATE users SET session_token = ?, session_expires_at = datetime('now', '+7 days') WHERE id = ?",
         (digest, user_id),
     )
@@ -176,11 +204,36 @@ def create_session_token(user_id: int) -> str:
 
 
 def get_user_by_token(token: str):
-    """Look up a user by their session token digest, checking expiry. Returns dict or None."""
+    """Look up a user by their session token digest, checking expiry and revocation. Returns dict or None."""
     if not token:
         return None
     digest = _hash_session_token(token)
     conn = get_db()
+
+    # Check multi-session table first
+    sess = conn.execute(
+        """
+        SELECT u.id, u.email, u.is_admin, s.expires_at, s.revoked_at
+        FROM user_sessions s
+        JOIN users u ON u.id = s.user_id
+        WHERE s.token_digest = ?
+        """,
+        (digest,),
+    ).fetchone()
+    if sess:
+        if sess["revoked_at"] is not None:
+            conn.close()
+            return None
+        expired = conn.execute("SELECT datetime('now') > ? AS expired", (sess["expires_at"],)).fetchone()
+        if expired and expired["expired"]:
+            conn.execute("UPDATE user_sessions SET revoked_at = datetime('now') WHERE token_digest = ?", (digest,))
+            conn.commit()
+            conn.close()
+            return None
+        conn.close()
+        return {"id": sess["id"], "email": sess["email"], "is_admin": bool(sess["is_admin"])}
+
+    # Legacy single-column fallback
     row = conn.execute(
         "SELECT id, email, is_admin, session_expires_at FROM users WHERE session_token = ?",
         (digest,),
@@ -188,13 +241,11 @@ def get_user_by_token(token: str):
     if not row:
         conn.close()
         return None
-    # Check expiry if set
     if row["session_expires_at"]:
         expired = conn.execute(
             "SELECT datetime('now') > ? AS expired", (row["session_expires_at"],)
         ).fetchone()
         if expired and expired["expired"]:
-            # Auto-invalidate expired token
             conn.execute("UPDATE users SET session_token = NULL, session_expires_at = NULL WHERE id = ?", (row["id"],))
             conn.commit()
             conn.close()
@@ -296,6 +347,8 @@ def delete_user(user_id: int) -> bool:
     conn.execute("DELETE FROM recommendation_feedback WHERE user_id = ?", (user_id,))
     conn.execute("DELETE FROM counselor_history WHERE user_id = ?", (user_id,))
     conn.execute("DELETE FROM guardrail_events WHERE user_id = ?", (user_id,))
+    conn.execute("DELETE FROM user_sessions WHERE user_id = ?", (user_id,))
+    conn.execute("DELETE FROM password_reset_tokens WHERE user_id = ?", (user_id,))
     
     if email:
         conn.execute("DELETE FROM otp_codes WHERE email = ?", (email,))
@@ -309,17 +362,181 @@ def delete_user(user_id: int) -> bool:
 
 
 def invalidate_session(token: str):
-    """Clear a session token digest and expiry (logout)."""
+    """Revoke a session token digest and clear legacy column (logout)."""
     if not token:
         return
     digest = _hash_session_token(token)
     conn = get_db()
+    conn.execute(
+        "UPDATE user_sessions SET revoked_at = datetime('now') WHERE token_digest = ? AND revoked_at IS NULL",
+        (digest,),
+    )
     conn.execute(
         "UPDATE users SET session_token = NULL, session_expires_at = NULL WHERE session_token = ?",
         (digest,),
     )
     conn.commit()
     conn.close()
+
+
+def revoke_all_user_sessions(user_id: int):
+    """Revoke all active sessions (multi-session and legacy) for a user."""
+    conn = get_db()
+    conn.execute(
+        "UPDATE user_sessions SET revoked_at = datetime('now') WHERE user_id = ? AND revoked_at IS NULL",
+        (user_id,),
+    )
+    conn.execute(
+        "UPDATE users SET session_token = NULL, session_expires_at = NULL WHERE id = ?",
+        (user_id,),
+    )
+    conn.commit()
+    conn.close()
+
+
+def get_user_by_email(email: str) -> dict | None:
+    """Look up user id and normalized email by email address."""
+    if not email:
+        return None
+    conn = get_db()
+    row = conn.execute(
+        "SELECT id, email, is_admin FROM users WHERE email = ?",
+        (email.lower().strip(),),
+    ).fetchone()
+    conn.close()
+    if not row:
+        return None
+    return {"id": row["id"], "email": row["email"], "is_admin": bool(row["is_admin"])}
+
+
+def _hash_reset_token(token: str) -> str:
+    return hashlib.sha256(token.encode("utf-8")).hexdigest()
+
+
+def create_password_reset_record(user_id: int, ttl_seconds: int = 900, request_ip_hash: str = "") -> tuple[int, str]:
+    """Create a high-entropy single-use password reset token, storing only its SHA-256 digest."""
+    ttl = max(60, min(3600, int(ttl_seconds)))
+    raw_token = secrets.token_urlsafe(32)
+    digest = _hash_reset_token(raw_token)
+    conn = get_db()
+    try:
+        conn.execute("BEGIN IMMEDIATE")
+        conn.execute(
+            "DELETE FROM password_reset_tokens WHERE expires_at <= datetime('now') AND consumed_at IS NULL"
+        )
+        conn.execute(
+            """
+            UPDATE password_reset_tokens
+            SET invalidated_at = datetime('now')
+            WHERE user_id = ? AND consumed_at IS NULL AND invalidated_at IS NULL
+            """,
+            (user_id,),
+        )
+        cur = conn.execute(
+            """
+            INSERT INTO password_reset_tokens (user_id, token_digest, expires_at, request_ip_hash)
+            VALUES (?, ?, datetime('now', '+' || ? || ' seconds'), ?)
+            """,
+            (user_id, digest, ttl, request_ip_hash[:64]),
+        )
+        record_id = cur.lastrowid
+        conn.commit()
+        return record_id, raw_token
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        conn.close()
+
+
+def invalidate_password_reset_record(record_id: int) -> None:
+    """Invalidate a reset token record (e.g., when email delivery fails)."""
+    conn = get_db()
+    try:
+        conn.execute(
+            "UPDATE password_reset_tokens SET invalidated_at = datetime('now') WHERE id = ? AND consumed_at IS NULL",
+            (record_id,),
+        )
+        conn.commit()
+    finally:
+        conn.close()
+
+
+def consume_password_reset_token(raw_token: str, new_password: str) -> int:
+    """
+    Atomically verify and consume a password reset token, update the user's password,
+    invalidate any remaining reset tokens, and revoke all authenticated sessions.
+    Returns user_id on success or raises ValueError.
+    """
+    if not raw_token or not isinstance(raw_token, str):
+        raise ValueError("Invalid or expired password reset token")
+    digest = _hash_reset_token(raw_token.strip())
+    new_hash = hash_password(new_password)
+    conn = get_db()
+    try:
+        conn.execute("BEGIN IMMEDIATE")
+        row = conn.execute(
+            """
+            SELECT id, user_id
+            FROM password_reset_tokens
+            WHERE token_digest = ?
+              AND consumed_at IS NULL
+              AND invalidated_at IS NULL
+              AND expires_at > datetime('now')
+            """,
+            (digest,),
+        ).fetchone()
+        if not row:
+            conn.rollback()
+            raise ValueError("Invalid or expired password reset token")
+
+        cur = conn.execute(
+            """
+            UPDATE password_reset_tokens
+            SET consumed_at = datetime('now')
+            WHERE id = ? AND consumed_at IS NULL AND invalidated_at IS NULL
+            """,
+            (row["id"],),
+        )
+        if cur.rowcount != 1:
+            conn.rollback()
+            raise ValueError("Invalid or expired password reset token")
+
+        user_id = row["user_id"]
+        user_cur = conn.execute(
+            """
+            UPDATE users
+            SET password = ?, reset_token = NULL, reset_token_expiry = NULL,
+                session_token = NULL, session_expires_at = NULL
+            WHERE id = ?
+            """,
+            (new_hash, user_id),
+        )
+        if user_cur.rowcount != 1:
+            conn.rollback()
+            raise ValueError("User account unavailable")
+
+        conn.execute(
+            """
+            UPDATE password_reset_tokens
+            SET invalidated_at = datetime('now')
+            WHERE user_id = ? AND id != ? AND consumed_at IS NULL AND invalidated_at IS NULL
+            """,
+            (user_id, row["id"]),
+        )
+        conn.execute(
+            "UPDATE user_sessions SET revoked_at = datetime('now') WHERE user_id = ? AND revoked_at IS NULL",
+            (user_id,),
+        )
+        conn.commit()
+        return user_id
+    except ValueError:
+        raise
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        conn.close()
 
 
 # ─── Password reset helpers ───

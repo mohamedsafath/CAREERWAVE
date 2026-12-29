@@ -5,6 +5,8 @@ import logging
 
 from services.security import CSRF_COOKIE_NAME, issue_csrf_cookie
 from services.task_manager import purge_owner_tasks
+from services.email_service import get_email_provider
+from services.password_recovery import request_password_reset, complete_password_reset
 
 _logger = logging.getLogger(__name__)
 
@@ -274,20 +276,39 @@ def delete_account():
 
 @auth_bp.route('/forgot-password', methods=['POST'])
 def forgot_password():
-    """Fail closed until a verified email delivery flow is implemented."""
-    return jsonify({
-        "success": False,
-        "message": "Password recovery is temporarily unavailable. Please contact the site administrator.",
-    }), 503
+    """Initiate email-based password recovery (disabled by default)."""
+    data = request.get_json(silent=True) or {}
+    email = data.get('email') if isinstance(data, dict) else ''
+    provider = get_email_provider(current_app)
+    body, status = request_password_reset(
+        email=email or '',
+        remote_ip=request.remote_addr or 'unknown',
+        provider=provider,
+    )
+    resp = make_response(jsonify(body), status)
+    resp.headers['Cache-Control'] = 'no-store, private'
+    return resp
 
 
 @auth_bp.route('/reset-password', methods=['POST'])
 def reset_password_route():
-    """Do not accept previously exposed recovery codes."""
-    return jsonify({
-        "success": False,
-        "message": "Password recovery is temporarily unavailable. Please contact the site administrator.",
-    }), 503
+    """Complete password reset using a high-entropy single-use token."""
+    data = request.get_json(silent=True) or {}
+    if not isinstance(data, dict):
+        data = {}
+    token = data.get('token') or data.get('code') or ''
+    new_password = data.get('new_password') or ''
+    confirm_password = data.get('confirm_password')
+    body, status = complete_password_reset(
+        raw_token=token,
+        new_password=new_password,
+        confirm_password=confirm_password,
+        remote_ip=request.remote_addr or 'unknown',
+        password_validator=_validate_password,
+    )
+    resp = make_response(jsonify(body), status)
+    resp.headers['Cache-Control'] = 'no-store, private'
+    return resp
 
 
 @auth_bp.route('/health', methods=['GET'])

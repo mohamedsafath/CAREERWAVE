@@ -31,7 +31,7 @@ def test_audit_backend_enumerates_routes_without_exposing_secrets():
     assert report["status"] == "ok"
     assert report["total_routes"] >= 50
     assert set(["auth", "counselor", "fit_score"]).issubset(set(report["blueprints"]))
-    assert report["sqlite_schema"]["table_count"] == 8
+    assert report["sqlite_schema"]["table_count"] == 10
     # Ensure no secret string values appear in config_flags
     for k, v in report["config_flags"].items():
         if k == "session_cookie_samesite":
