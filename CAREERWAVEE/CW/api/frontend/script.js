@@ -398,8 +398,9 @@ async function scoutSendMessage() {
     .then(async (response) => {
         removeThinkingBubble();
         if (!response.ok) {
-            const errData = await response.json().catch(() => ({ error: 'Request failed' }));
-            addMessage(`Error: ${errData.error || 'Request failed'}`, 'ai');
+            const errData = await response.json().catch(() => ({ message: 'Request failed' }));
+            const errMsg = (errData.error && errData.error.message) || errData.message || (typeof errData.error === 'string' ? errData.error : 'Request failed');
+            addMessage(`Error: ${errMsg}`, 'ai');
             return;
         }
 

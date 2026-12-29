@@ -5,6 +5,7 @@ Secure SQLite database for CareerWave.
 The DB file is stored locally and should NEVER be committed to git.
 """
 
+from contextlib import contextmanager
 import hashlib
 import json
 import os
@@ -23,13 +24,38 @@ DB_PATH = Path(os.environ.get(
 DB_PATH.parent.mkdir(parents=True, exist_ok=True)
 
 
+def _get_db_timeout() -> float:
+    try:
+        return max(1.0, float(os.environ.get("CAREERWAVE_DB_TIMEOUT_SECONDS", "15.0")))
+    except ValueError:
+        return 15.0
+
+
 def get_db():
-    """Get a database connection."""
-    conn = sqlite3.connect(str(DB_PATH))
+    """Get a configured SQLite database connection with WAL, foreign keys, and busy timeout."""
+    timeout_s = _get_db_timeout()
+    conn = sqlite3.connect(str(DB_PATH), timeout=timeout_s)
     conn.row_factory = sqlite3.Row
+    conn.execute(f"PRAGMA busy_timeout={int(timeout_s * 1000)}")
     conn.execute("PRAGMA journal_mode=WAL")
     conn.execute("PRAGMA foreign_keys=ON")
     return conn
+
+
+@contextmanager
+def db_connection():
+    """Context manager that guarantees rollback on error and connection closure."""
+    conn = get_db()
+    try:
+        yield conn
+    except Exception:
+        try:
+            conn.rollback()
+        except sqlite3.Error:
+            pass
+        raise
+    finally:
+        conn.close()
 
 
 def init_db():
@@ -134,6 +160,11 @@ def init_db():
         );
         CREATE INDEX IF NOT EXISTS idx_prt_user_id ON password_reset_tokens(user_id);
         CREATE INDEX IF NOT EXISTS idx_prt_expires_at ON password_reset_tokens(expires_at);
+        CREATE INDEX IF NOT EXISTS idx_user_sessions_active ON user_sessions(user_id, revoked_at, expires_at);
+        CREATE INDEX IF NOT EXISTS idx_counselor_history_user_id ON counselor_history(user_id);
+        CREATE INDEX IF NOT EXISTS idx_recommendation_feedback_user_id ON recommendation_feedback(user_id);
+        CREATE INDEX IF NOT EXISTS idx_otp_codes_email ON otp_codes(email);
+        CREATE INDEX IF NOT EXISTS idx_guardrail_events_created_at ON guardrail_events(created_at);
     """)
     conn.commit()
     # Add columns if missing (for existing databases)
@@ -883,14 +914,13 @@ def get_feedback_summary() -> list:
 def log_guardrail_event(user_id: int | None, category: str, raw_pred: str, overridden_pred: str, reason: str) -> None:
     """Log a guardrail trigger event when ML prediction is overridden by category whitelist rules."""
     try:
-        conn = get_db()
-        conn.execute(
-            """INSERT INTO guardrail_events (user_id, category, raw_prediction, overridden_prediction, reason)
-               VALUES (?, ?, ?, ?, ?)""",
-            (user_id, category, raw_pred, overridden_pred, reason),
-        )
-        conn.commit()
-        conn.close()
+        with db_connection() as conn:
+            conn.execute(
+                """INSERT INTO guardrail_events (user_id, category, raw_prediction, overridden_prediction, reason)
+                   VALUES (?, ?, ?, ?, ?)""",
+                (user_id, category, raw_pred, overridden_pred, reason),
+            )
+            conn.commit()
     except Exception as e:
         _logger.error("[Guardrail DB] Failed to log guardrail event: %s", e)
 
@@ -898,18 +928,17 @@ def log_guardrail_event(user_id: int | None, category: str, raw_pred: str, overr
 def save_dashboard_snapshot(key: str, data: dict) -> None:
     """Save or update pre-aggregated dashboard JSON snapshot in database."""
     try:
-        conn = get_db()
-        snapshot_json = json.dumps(data)
-        conn.execute(
-            """INSERT INTO dashboard_snapshots (snapshot_key, snapshot_json, created_at)
-               VALUES (?, ?, datetime('now'))
-               ON CONFLICT(snapshot_key) DO UPDATE SET
-                   snapshot_json=excluded.snapshot_json,
-                   created_at=datetime('now')""",
-            (key, snapshot_json),
-        )
-        conn.commit()
-        conn.close()
+        with db_connection() as conn:
+            snapshot_json = json.dumps(data)
+            conn.execute(
+                """INSERT INTO dashboard_snapshots (snapshot_key, snapshot_json, created_at)
+                   VALUES (?, ?, datetime('now'))
+                   ON CONFLICT(snapshot_key) DO UPDATE SET
+                       snapshot_json=excluded.snapshot_json,
+                       created_at=datetime('now')""",
+                (key, snapshot_json),
+            )
+            conn.commit()
     except Exception as e:
         _logger.error("[Dashboard DB] Failed to save snapshot for %s: %s", key, e)
 
@@ -917,15 +946,52 @@ def save_dashboard_snapshot(key: str, data: dict) -> None:
 def get_latest_dashboard_snapshot(key: str) -> dict | None:
     """Fetch pre-aggregated dashboard snapshot dict from database if present."""
     try:
-        conn = get_db()
-        row = conn.execute(
-            "SELECT snapshot_json FROM dashboard_snapshots WHERE snapshot_key = ?",
-            (key,),
-        ).fetchone()
-        conn.close()
-        if row and row["snapshot_json"]:
-            return json.loads(row["snapshot_json"])
+        with db_connection() as conn:
+            row = conn.execute(
+                "SELECT snapshot_json FROM dashboard_snapshots WHERE snapshot_key = ?",
+                (key,),
+            ).fetchone()
+            if row and row["snapshot_json"]:
+                return json.loads(row["snapshot_json"])
     except Exception as e:
         _logger.error("[Dashboard DB] Failed to fetch snapshot for %s: %s", key, e)
     return None
+
+
+def run_db_integrity_check() -> dict:
+    """Execute SQLite integrity_check and foreign_key_check pragmas."""
+    with db_connection() as conn:
+        integrity_rows = [r[0] for r in conn.execute("PRAGMA integrity_check").fetchall()]
+        fk_rows = [dict(r) for r in conn.execute("PRAGMA foreign_key_check").fetchall()]
+        return {
+            "integrity_ok": integrity_rows == ["ok"],
+            "integrity_messages": integrity_rows,
+            "foreign_key_violations": fk_rows,
+        }
+
+
+def cleanup_expired_records() -> dict[str, int]:
+    """Safely delete expired/revoked sessions, expired/consumed reset tokens, and expired OTPs."""
+    with db_connection() as conn:
+        conn.execute("BEGIN IMMEDIATE")
+        cur_sess = conn.execute(
+            "DELETE FROM user_sessions WHERE revoked_at IS NOT NULL OR expires_at <= datetime('now')"
+        )
+        cur_prt = conn.execute(
+            """
+            DELETE FROM password_reset_tokens
+            WHERE expires_at <= datetime('now')
+               OR consumed_at IS NOT NULL
+               OR invalidated_at IS NOT NULL
+            """
+        )
+        cur_otp = conn.execute(
+            "DELETE FROM otp_codes WHERE expires_at <= datetime('now')"
+        )
+        conn.commit()
+        return {
+            "deleted_sessions": cur_sess.rowcount,
+            "deleted_reset_tokens": cur_prt.rowcount,
+            "deleted_otp_codes": cur_otp.rowcount,
+        }
 

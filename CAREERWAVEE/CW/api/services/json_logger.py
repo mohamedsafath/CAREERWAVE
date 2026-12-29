@@ -24,12 +24,9 @@ class JsonFormatter(logging.Formatter):
         }
 
         # Include extra contextual fields if attached to log record
-        if hasattr(record, "event_type"):
-            log_obj["event_type"] = record.event_type
-        if hasattr(record, "user_id"):
-            log_obj["user_id"] = record.user_id
-        if hasattr(record, "ip"):
-            log_obj["ip"] = record.ip
+        for attr in ("event_type", "user_id", "ip", "request_id", "endpoint", "http_status", "error_category"):
+            if hasattr(record, attr):
+                log_obj[attr] = getattr(record, attr)
 
         if record.exc_info:
             log_obj["exception"] = self.formatException(record.exc_info)

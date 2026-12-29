@@ -21,6 +21,7 @@ from services.groq_recommender import (
     generate_career_insights
 )
 from services.security import get_authenticated_user, require_auth
+from services.validation import ValidationError, parse_json_object, validate_string
 from services.unified_decision_engine import get_final_recommendation, get_fallback_recommendation
 
 counselor_bp = Blueprint('counselor', __name__, url_prefix='/counselor')
@@ -77,15 +78,13 @@ def chat():
         if not user:
             return jsonify({'error': 'Authentication required'}), 401
 
-        data = request.get_json(silent=True) or {}
-        message = data.get('message', '')
+        data, err = parse_json_object()
+        if err:
+            return err
+        message = validate_string(data.get('message'), 'message', required=True, min_len=1, max_len=4000)
         student_context = data.get('context', {})
-
-        if not message:
-            return jsonify({
-                'error': 'Message is required',
-                'recommendation': get_fallback_recommendation('Counselor message missing; fallback recommendation returned.'),
-            }), 400
+        if not isinstance(student_context, dict):
+            student_context = {}
 
         # Load conversation history for authenticated users (user already set above)
         history = get_conversation_history(user['id'])
@@ -117,6 +116,8 @@ def chat():
             'recommendation': unified,
             'timestamp': datetime.now().isoformat()
         })
+    except ValidationError:
+        raise
     except Exception:
         _logger.exception('counselor chat error')
         return jsonify({
@@ -132,7 +133,9 @@ def profile_analysis():
     Analyze student profile and generate personalized recommendations
     """
     try:
-        data = request.get_json(silent=True) or {}
+        data, err = parse_json_object()
+        if err:
+            return err
         
         # Extract student data
         student_profile = {
@@ -161,6 +164,8 @@ def profile_analysis():
             if user:
                 update_profile(user['id'], {'last_career': top})
         return jsonify(recommendations)
+    except ValidationError:
+        raise
     except Exception:
         _logger.exception('counselor error')
         return jsonify({'error': 'An internal error occurred'}), 500
@@ -174,6 +179,8 @@ def career_info(career_name):
     try:
         insights = generate_career_insights(career_name)
         return jsonify(insights)
+    except ValidationError:
+        raise
     except Exception as e:
         _logger.exception('counselor error'); return jsonify({'error': 'An internal error occurred'}), 500
 
@@ -185,12 +192,13 @@ def ask_question():
     Ask a specific question to the AI counselor
     """
     try:
-        data = request.get_json(silent=True) or {}
-        question = data.get('question', '')
+        data, err = parse_json_object()
+        if err:
+            return err
+        question = validate_string(data.get('question'), 'question', required=True, min_len=1, max_len=4000)
         context = data.get('context', {})
-        
-        if not question:
-            return jsonify({'error': 'Question is required'}), 400
+        if not isinstance(context, dict):
+            context = {}
         
         answer = ask_career_counselor(question, context)
         return jsonify({
@@ -198,5 +206,7 @@ def ask_question():
             'question': question,
             'answer': answer
         })
+    except ValidationError:
+        raise
     except Exception as e:
         _logger.exception('counselor error'); return jsonify({'error': 'An internal error occurred'}), 500

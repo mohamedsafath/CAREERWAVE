@@ -17,6 +17,7 @@ import logging
 from flask import Blueprint, request, jsonify
 from services.career_fit_score import get_fit_scorer
 from services.security import get_authenticated_user, require_auth
+from services.validation import parse_json_object
 from services.unified_decision_engine import get_final_recommendation, get_fallback_recommendation
 
 _logger = logging.getLogger(__name__)
@@ -71,12 +72,9 @@ def generate_fit_report(career):
     }
     """
     try:
-        data = request.get_json()
-        if not data:
-            return jsonify({
-                "error": "No data provided",
-                "recommendation": get_fallback_recommendation("Fit-score payload missing; returning safe fallback."),
-            }), 400
+        data, err = parse_json_object()
+        if err:
+            return err
 
         # Normalize types so the scorer never crashes on bad input
         for dict_field in ("technical_skills", "soft_skills", "personality_traits",
@@ -132,9 +130,9 @@ def calculate_dimensions():
     Useful for progressive assessment.
     """
     try:
-        data = request.get_json()
-        if not data:
-            return jsonify({"error": "No data provided"}), 400
+        data, err = parse_json_object()
+        if err:
+            return err
         
         scorer = get_fit_scorer()
         
@@ -251,9 +249,9 @@ def track_behavior():
     """Track user behavior bound to the authenticated session user."""
     try:
         user = get_authenticated_user()
-        data = request.get_json(silent=True) or {}
-        if not data:
-            return jsonify({"error": "No data provided"}), 400
+        data, err = parse_json_object()
+        if err:
+            return err
 
         req_student_id = data.get("student_id")
         if req_student_id is not None and str(req_student_id) != str(user["id"]) and not user.get("is_admin"):
@@ -297,9 +295,9 @@ def get_growth_potential(career):
     }
     """
     try:
-        data = request.get_json()
-        if not data:
-            return jsonify({"error": "No data provided"}), 400
+        data, err = parse_json_object()
+        if err:
+            return err
         
         scorer = get_fit_scorer()
         current_fit = data.get("current_fit", 60)
@@ -335,9 +333,9 @@ def compare_careers():
     }
     """
     try:
-        data = request.get_json()
-        if not data:
-            return jsonify({"error": "No data provided"}), 400
+        data, err = parse_json_object()
+        if err:
+            return err
         
         careers = data.get("careers", [])
         student_data = data.get("student_data", {})
@@ -391,9 +389,9 @@ def assess_confidence():
     }
     """
     try:
-        data = request.get_json()
-        if not data:
-            return jsonify({"error": "No data provided"}), 400
+        data, err = parse_json_object()
+        if err:
+            return err
         
         scorer = get_fit_scorer()
         

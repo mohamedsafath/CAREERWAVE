@@ -26,7 +26,7 @@
 - [x] **Task 1:** Full Flask endpoint inventory & backend audit (`scripts/audit_backend.py`, `docs/BACKEND_ARCHITECTURE_AUDIT.md`, `docs/API_ENDPOINT_INVENTORY.md`, `docs/BACKEND_SECURITY_AUDIT.md`, `docs/DATABASE_SCHEMA_AND_INTEGRITY.md`, `docs/PASSWORD_RECOVERY_DESIGN.md`, `docs/BACKEND_ISSUE_REGISTER.md`, `docs/PHASE3_IMPLEMENTATION_PLAN.md`).
 - [x] **Task 2:** Authentication, session management, authorization/IDOR hardening on AI, PDF, and behavioral endpoints, and security headers (`docs/AUTHENTICATION_ARCHITECTURE.md`, `docs/SESSION_SECURITY.md`, `docs/AUTHORIZATION_POLICY.md`, `docs/CSRF_AND_BROWSER_SECURITY.md`, `docs/PDF_TASK_SECURITY.md`).
 - [x] **Task 3:** Secure email-based password recovery (`services/email_service.py`, `services/password_recovery.py`, `password_reset_tokens` + `user_sessions` tables, `tests/test_password_recovery.py`, `docs/PASSWORD_RECOVERY_IMPLEMENTATION.md`).
-- [ ] **Task 4:** Input validation, consistent JSON error handling, and database integrity checks.
+- [x] **Task 4:** GitHub Actions CI recovery (`52458038105`), input validation (`services/validation.py`), standardized JSON error handling, `/api/scout` `500`-on-error fix, and SQLite connection/index/cleanup improvements (`docs/API_VALIDATION_CONTRACTS.md`, `docs/API_ERROR_HANDLING.md`, `docs/DATABASE_INTEGRITY_IMPROVEMENTS.md`, `docs/DATABASE_MIGRATION_GUIDE.md`).
 - [ ] **Task 5:** Backend regression test suite expansion.
 ### Optional / Quality Enhancements
 - [ ] **Task 6:** Modernize `pdf_report.py` (`fpdf2` APIs to clear 13 deprecation warnings) and improve Groq/Scout fallback UX & API contract documentation.

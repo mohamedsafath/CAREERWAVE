@@ -62,6 +62,9 @@ from services.security import (
     require_auth,
 )
 from services.task_manager import submit_background_task, get_task_status, get_task_result
+from services.validation import api_error, parse_json_object, register_error_handlers, validate_string
+import uuid as _uuid
+from flask import g
 
 # ─── Simple in-memory TTL cache ───────────────────────────────────────────────
 import time as _time
@@ -366,6 +369,7 @@ logger.info("GROQ_API_KEY status: %s", _mask_secret(os.getenv("GROQ_API_KEY")))
 
 app = Flask(__name__, static_folder=str(FRONTEND_DIR))
 configure_app_security(app)
+register_error_handlers(app)
 CORS(app, origins=[
     "http://localhost:5050",
     "http://127.0.0.1:5050",
@@ -377,11 +381,13 @@ app.config['MAX_CONTENT_LENGTH'] = 2 * 1024 * 1024  # 2 MB request size limit
 
 @app.before_request
 def _cw_csrf_guard():
+    g.request_id = _uuid.uuid4().hex[:12]
     return enforce_csrf_before_request()
 
 
 @app.after_request
 def _cw_security_headers(response):
+    response.headers.setdefault("X-Request-ID", getattr(g, "request_id", ""))
     return apply_security_headers(
         response,
         secure_cookies=bool(app.config.get("SESSION_COOKIE_SECURE")),
@@ -496,13 +502,12 @@ def resume_enhance():
     Body: {"section": "objective|skills|...", "content": "...", "career": "..."}
     Returns: {"enhanced": "...improved text..."}
     """
-    data = request.get_json(silent=True) or {}
-    section = (data.get('section') or 'objective').strip()
-    content = (data.get('content') or '').strip()
-    career = (data.get('career') or '').strip()
-
-    if not content:
-        return jsonify({'error': 'Content is required'}), 400
+    data, err = parse_json_object()
+    if err:
+        return err
+    section = validate_string(data.get('section', 'objective'), 'section', required=False, max_len=64) or 'objective'
+    content = validate_string(data.get('content'), 'content', required=True, min_len=1, max_len=20000)
+    career = validate_string(data.get('career', ''), 'career', required=False, max_len=128)
 
     try:
         from services.llm_client import call_llm
@@ -561,11 +566,13 @@ def counselor_ask():
     """
     Interactive career counseling - answer student questions
     """
-    data = request.get_json(silent=True) or {}
-    question = data.get('question', '')
+    data, err = parse_json_object()
+    if err:
+        return err
+    question = validate_string(data.get('question'), 'question', required=True, min_len=1, max_len=4000)
     student_context = data.get('student_context', None)
-    if not question:
-        return jsonify({'error': 'Question is required'}), 400
+    if student_context is not None and not isinstance(student_context, dict):
+        return api_error('VALIDATION_ERROR', "'student_context' must be a JSON object", 400)
     try:
         # Use Groq for real-time, personalized career suggestions
         # Merge question and context into a single profile for Groq
@@ -821,18 +828,18 @@ def career_mindmap_list():
 @app.route("/chat", methods=["POST"])
 @require_auth
 def chat():
-    data = request.get_json(silent=True) or {}
-    message = data.get("message")
-    if not message:
-        return jsonify({"error": "message is required"}), 400
+    data, err = parse_json_object()
+    if err:
+        return err
+    message = validate_string(data.get("message"), "message", required=True, min_len=1, max_len=4000)
 
     try:
         from services.llm_client import call_llm
         reply = call_llm(prompt=message, system_prompt="You are an AI assistant for CareerWave.")
         return jsonify({"reply": reply})
-    except Exception as err:
+    except Exception:
         logger.exception("/chat failed")
-        return jsonify({"error": "An internal error occurred"}), 500
+        return api_error("CHAT_ERROR", "An internal error occurred", 500)
 
 @app.route("/")
 def home():
@@ -1051,15 +1058,12 @@ def scout_chat():
     # Auth guard
     _scout_tok = _extract_token()
     if not _scout_tok or not get_user_by_token(_scout_tok):
-        return jsonify({"error": "Authentication required"}), 401
+        return api_error("UNAUTHORIZED", "Authentication required", 401)
 
-    data = request.get_json(silent=True) or {}
-    user_msg = data.get("message")
-    if not user_msg:
-        logger.warning("No message provided to /api/scout")
-        resp = jsonify({"reply": "No message provided."})
-        resp.headers['Content-Type'] = 'application/json; charset=utf-8'
-        return resp
+    data, err = parse_json_object()
+    if err:
+        return err
+    user_msg = validate_string(data.get("message"), "message", required=True, min_len=1, max_len=4000)
 
     system_prompt = "You are Scout AI, a career guidance assistant. Always reply in clear, structured bullet points or numbered lists. Be concise and helpful."
 
@@ -1074,11 +1078,9 @@ def scout_chat():
         resp = jsonify({"reply": reply})
         resp.headers['Content-Type'] = 'application/json; charset=utf-8'
         return resp
-    except Exception as e:
+    except Exception:
         logger.exception("/api/scout failed")
-        resp = jsonify({"reply": f"Error: Could not get response. ({e})"})
-        resp.headers['Content-Type'] = 'application/json; charset=utf-8'
-        return resp
+        return api_error("SCOUT_ERROR", "Unable to generate a response right now.", 500)
 
 # ----------------------------
 # CWI PREDICTION API
