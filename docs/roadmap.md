@@ -38,11 +38,12 @@
 - [ ] Protect student information and prevent API abuse.
 
 ## Phase 4: Frontend Completion
-- [ ] Audit every existing page and feature.
-- [ ] Improve outdated UI components while preserving CareerWave identity.
-- [ ] Implement responsive layouts (desktop, tablet, mobile) and fix broken navigation/integration.
-- [ ] Add loading, empty, success, and error states; improve accessibility.
-- [ ] Verify all user journeys via browser testing.
+- [x] **Task 1:** Comprehensive frontend page audit, user-journey assessment, and UI/UX improvement planning (`scripts/audit_frontend.py`, `docs/FRONTEND_PAGE_INVENTORY.md`, `docs/FRONTEND_ISSUE_REGISTER.md`, `docs/FRONTEND_ACCESSIBILITY_AUDIT.md`, `docs/FRONTEND_RESPONSIVE_AUDIT.md`).
+- [ ] **Task 2:** Design consistency, shared UI components, and duplicate stylesheet cleanup.
+- [ ] **Task 3:** Responsive layouts (`390x844` mobile overflow fixes) and WCAG 2.2 AA accessibility improvements.
+- [ ] **Task 4:** Auth, survey, recommendation, and CWI (`fit_score.html` CSRF, `index.html` notification) integration fixes.
+- [ ] **Task 5:** Interactive tool UX, CDN offline resilience, loading, empty, and error states.
+- [ ] **Task 6:** Browser end-to-end verification and Phase 4 closure.
 
 ## Phase 5: Database and Infrastructure
 - [ ] Evaluate SQLite vs PostgreSQL for production; implement durable storage and migrations.
