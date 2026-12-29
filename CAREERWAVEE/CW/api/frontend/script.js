@@ -89,8 +89,20 @@ function handleAuthError(response) {
             profileDropdown.style.setProperty('right', 'auto', 'important');
             profileDropdown.style.setProperty('width', w + 'px', 'important');
             profileDropdown.style.setProperty('z-index', '2147483647', 'important');
+            profileIcon.setAttribute('aria-expanded', 'true');
         }
+        profileIcon.setAttribute('aria-haspopup', 'true');
+        profileIcon.setAttribute('aria-expanded', 'false');
         profileIcon.addEventListener('click', positionDropdown, true);
+
+        // Escape-key dismissal & keyboard focus return
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && profileDropdown.style.display === 'block') {
+                profileDropdown.style.display = 'none';
+                profileIcon.setAttribute('aria-expanded', 'false');
+                profileIcon.focus();
+            }
+        });
 
         // Also reposition on window resize while open
         window.addEventListener('resize', function () {
@@ -98,12 +110,48 @@ function handleAuthError(response) {
         });
     }
 
+    function initActiveNav() {
+        const current = (window.location.pathname.split('/').pop() || 'index.html').toLowerCase();
+        document.querySelectorAll('.navbar a, nav a').forEach(function (a) {
+            const href = (a.getAttribute('href') || '').split('?')[0].split('#')[0].split('/').pop().toLowerCase();
+            if (href && href === current) {
+                a.classList.add('cw-nav-active');
+                a.setAttribute('aria-current', 'page');
+            }
+        });
+    }
+
     if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', initDropdownEscape);
+        document.addEventListener('DOMContentLoaded', function () { initDropdownEscape(); initActiveNav(); });
     } else {
         initDropdownEscape();
+        initActiveNav();
     }
 })();
+
+// ── Shared Alert & Loading Helpers ───────────────────────────────────────────
+function cwShowAlert(container, message, type) {
+    if (!container) return;
+    const kind = (type === 'success' || type === 'error' || type === 'warning') ? type : 'info';
+    container.className = 'cw-alert cw-alert-' + kind;
+    container.setAttribute('role', kind === 'error' ? 'alert' : 'status');
+    container.setAttribute('aria-live', 'polite');
+    container.textContent = String(message == null ? '' : message);
+}
+
+function cwSetLoading(button, isLoading, loadingText) {
+    if (!button) return;
+    if (isLoading) {
+        if (!button.dataset.cwOrigText) button.dataset.cwOrigText = button.textContent;
+        button.disabled = true;
+        button.setAttribute('aria-busy', 'true');
+        if (loadingText) button.textContent = loadingText;
+    } else {
+        button.disabled = false;
+        button.removeAttribute('aria-busy');
+        if (button.dataset.cwOrigText) button.textContent = button.dataset.cwOrigText;
+    }
+}
 // ─────────────────────────────────────────────────────────────────────────────
 
 // ── Theme Toggle ─────────────────────────────────────────────────────────────
