@@ -301,14 +301,29 @@ async function submitSurvey(category) {
     let safeStrength = safeText(data.strength, `Potential for ${topCareer}`);
     let safeScore = data.score;
     if (safeScore === undefined || safeScore === null || isNaN(Number(safeScore)) || safeScore === 'NaN' || safeScore === 'undefined') safeScore = 3.0;
+    const unifiedRec = data.recommendation || {};
+    const expMl = data.experimental_ml || unifiedRec.experimental_ml || {};
+    const reasons = Array.isArray(unifiedRec.reasoning) ? unifiedRec.reasoning : [];
+    const reasonHtml = reasons.length
+      ? `<ul style="margin-top:8px;">${reasons.slice(0, 4).map(r => `<li>${r}</li>`).join('')}</ul>`
+      : '';
+    const expHtml = (expMl && expMl.available)
+      ? `<div class="experimental-ml-card" style="margin-top:16px;padding:12px;border:1px dashed #888;border-radius:8px;background:#f8fafc;">
+           <p><b>Experimental ML Preview (Synthetic-Trained, Exploratory Only):</b> ${safeText(expMl.predicted_career, 'Abstained (Ambiguous Input)')}</p>
+           <p style="font-size:0.9em;color:#555;">${safeText(expMl.disclaimer, '')}</p>
+         </div>`
+      : '';
     resultBox.innerHTML = `
         <h2>${safeCategory} Career Recommendations</h2>
         <div class="results-summary">
           <p><b>Selected Category:</b> ${safeCategory}</p>
           <p><b>Top Recommended Career:</b> ${topCareer}</p>
           <p><b>Your Strength:</b> ${safeStrength}</p>
-          <p><b>Score:</b> ${Number(safeScore).toFixed(2)}</p>
+          <p><b>Score:</b> ${Number(safeScore).toFixed(2)} / 5.00</p>
+          ${reasonHtml}
+          <p style="font-size:0.85em;color:#555;margin-top:8px;">${safeText(unifiedRec.disclaimer, 'Recommendations are exploratory career guidance, not definitive career assignments.')}</p>
         </div>
+        ${expHtml}
         <h2 style="margin-top:24px;">Your Personalized Career Roadmap</h2>
         ${renderCareerCards(safeCareers, careerSkills, careerExams, careerColleges, careerInternships)}
       `;

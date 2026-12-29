@@ -62,7 +62,10 @@ def test_experimental_ml_cannot_override_rule_on_conflict(monkeypatch):
     monkeypatch.setenv("CAREERWAVE_EXPERIMENTAL_ML", "true")
     assert ml_recommender.experimental_ml_enabled() is True
     _compute_bundle_cached.cache_clear()
-    with patch("services.unified_decision_engine.predict_role_with_confidence", return_value=("Robotics Engineer", 0.99)):
+    with patch(
+        "services.unified_decision_engine.predict_experimental_with_explanation",
+        return_value={"enabled": True, "available": True, "predicted_career": "Robotics Engineer", "experimental_probability": 0.99},
+    ):
         rec = get_final_recommendation({"category": "STEM", "answers": [4] * 10})
     assert rec["decision_source"] == "RULE"
     assert rec["ml_experimental"] is True

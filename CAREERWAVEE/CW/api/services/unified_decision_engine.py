@@ -26,7 +26,11 @@ from services.career_contracts import (
     normalize_career_name,
     normalize_category,
 )
-from services.ml_recommender import experimental_ml_enabled, predict_role_with_confidence
+from services.ml_recommender import (
+    experimental_ml_enabled,
+    predict_experimental_with_explanation,
+    predict_role_with_confidence,
+)
 from services.recommender import generate_recommendations
 from services.survey_engine import calculate_score
 
@@ -57,7 +61,7 @@ def _norm_answers(raw: Any) -> list[float]:
     if not isinstance(raw, list):
         return [3.0] * 10
     vals: list[float] = []
-    for item in raw[:10]:
+    for item in raw[:14]:
         try:
             v = float(item)
         except Exception:
@@ -243,13 +247,12 @@ def _compute_bundle_cached(
         rule_careers = []
     rule_top = (rule_careers[0] if rule_careers else "Career Exploration").strip()
 
-    if experimental_ml and category != "MEDICAL":
-        ml_top, ml_conf = predict_role_with_confidence(answers[:5], category=category, score=score_data.get("score"))
-        if not isinstance(ml_top, str):
-            ml_top = "Unknown"
-        else:
-            ml_top = normalize_career_name(ml_top) if ml_top != "Unknown" else "Unknown"
+    if experimental_ml:
+        exp_payload = predict_experimental_with_explanation(answers, category=category)
+        ml_top = exp_payload.get("predicted_career") or "Unknown"
+        ml_conf = float(exp_payload.get("experimental_probability") or 0.0)
     else:
+        exp_payload = {"enabled": False, "available": False, "status": "disabled"}
         ml_top, ml_conf = "Unknown", 0.0
 
     survey_strength = max(0.0, min(1.0, (float(score_data.get("score", 3.0)) - 1.0) / 4.0))
@@ -264,24 +267,30 @@ def _compute_bundle_cached(
                 _logger.error("[GUARDRAIL EVENT LOG FAILED] %s", ge)
         ml_conf = min(ml_conf, 0.39)
 
+    disagreement = False
+    disagreement_note = ""
     if locked_career:
         final_career = locked_career
         source = "CONTEXT"
         confidence = max(0.7, survey_strength)
         reasoning = "Using previously selected target career from user context for consistency."
-    elif experimental_ml and ml_top != "Unknown" and rule_top and ml_top.lower() == rule_top.lower():
-        final_career = ml_top
-        source = "HYBRID"
-        confidence = max(0.82, survey_strength, ml_conf)
-        reasoning = "Experimental ML and rule-based engines agree on the same career."
-    elif experimental_ml and ml_top != "Unknown" and rule_top and ml_top.lower() != rule_top.lower():
-        # Unvalidated experimental ML must not override authoritative rule-based guidance.
+    elif experimental_ml and exp_payload.get("available") and ml_top != "Unknown" and rule_top and ml_top.lower() == rule_top.lower():
+        final_career = rule_top
+        source = "RULE"
+        confidence = max(0.82, survey_strength)
+        reasoning = "Authoritative rule-based engine and experimental ML model agree on this exploratory pathway."
+    elif experimental_ml and exp_payload.get("available") and ml_top != "Unknown" and rule_top and ml_top.lower() != rule_top.lower():
+        disagreement = True
         final_career = rule_top
         source = "RULE"
         confidence = max(0.68, survey_strength)
+        disagreement_note = (
+            f"Rule-based engine recommends '{rule_top}' based on weighted domain score; "
+            f"experimental synthetic-trained ML suggested '{ml_top}'."
+        )
         reasoning = (
             "Rule-based engine selected as authoritative source; experimental ML suggestion "
-            f"('{ml_top}') is informational only until validated on held-out data."
+            f"('{ml_top}') is exploratory only until validated on real student data."
         )
     else:
         final_career = rule_top
@@ -376,7 +385,15 @@ def _compute_bundle_cached(
     if alternative_careers:
         recommendation["alternative_careers"] = alternative_careers[:3]
 
-    recommendation["ml_experimental"] = bool(experimental_ml and category != "MEDICAL")
+    recommendation["ml_experimental"] = bool(experimental_ml)
+    recommendation["experimental_ml"] = exp_payload
+    recommendation["disagreement"] = disagreement
+    if disagreement_note:
+        recommendation["disagreement_note"] = disagreement_note
+    recommendation["disclaimer"] = (
+        "Recommendations are exploratory career guidance, not definitive career assignments "
+        "or proof of professional eligibility."
+    )
     return {
         "recommendation": recommendation,
         "score_data": score_data,
@@ -384,7 +401,8 @@ def _compute_bundle_cached(
         "ml": {
             "career": ml_top,
             "confidence": round(float(ml_conf), 3),
-            "eligible": bool(experimental_ml and category != "MEDICAL"),
+            "eligible": bool(experimental_ml),
+            "available": bool(exp_payload.get("available")),
         },
     }
 

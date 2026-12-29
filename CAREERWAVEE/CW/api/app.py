@@ -939,6 +939,7 @@ def recommend():
             "score": score,
             "strength": strength,
             "recommendation": unified,
+            "experimental_ml": unified.get("experimental_ml", {"enabled": False, "available": False, "status": "disabled"}),
             "recommendations": {
                 "careers": safe_careers,
                 "skills": safe_skills,

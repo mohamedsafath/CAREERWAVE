@@ -80,3 +80,11 @@ Chronological record of verified engineering milestones, environment checks, and
 - Restored `/api/cwi-dashboard` and `/api/master-dashboard` with tracked, explicitly labeled `SYNTHETIC_DEMO_AGGREGATE` fixtures (`CAREERWAVEE/CW/api/fixtures/`).
 - Added `CAREERWAVEE/tests/test_dashboards_and_evaluation.py` and updated `.github/workflows/ci.yml`.
 - Published `docs/MODEL_COMPARISON_REPORT.md`, `docs/SYNTHETIC_BENCHMARK.md`, `docs/MODEL_ROBUSTNESS_REPORT.md`, and `docs/DASHBOARD_ANALYTICS_CONTRACTS.md`.
+
+## 2026-12-29 — Phase 2, Task 6: Experimental Integration, Explainability & Responsible AI Guardrails
+- Created `ml/feature_adapter.py` (validates `category` + 10–14 finite `[1, 5]` answers, rejects demographics) and `ml/explainability.py` (Logistic Regression coefficient contributions + abstention `<0.25` / ambiguity `<0.10` margin).
+- Evaluated 10-Q-only Logistic Regression on identical `split_manifest_survey-v1.json` splits: `0.8507` validation / `0.8651` held-out accuracy (`0.8647` macro F1) vs `0.7713` when imputing `q11..q14` on `survey-v1`.
+- Added checksum-verified lazy experimental loader in `ml_recommender.py`, preserved authoritative rule guidance in `unified_decision_engine.py`, exposed `experimental_ml` in `/recommend`, and added visually distinct exploratory UI rendering in `script.js`.
+- Investigated GitHub Actions run `52450953713`: `actions/permissions` enabled, but `jobs: []` and `latest_check_runs_count: 0` at `0s` duration indicate an account/repo-level GitHub pre-job rejection requiring owner review in GitHub Billing/Actions settings.
+- Added `CAREERWAVEE/tests/test_experimental_integration.py` and updated `.github/workflows/ci.yml`.
+- Published `docs/EXPERIMENTAL_MODEL_INTEGRATION.md`, `docs/SURVEY_FEATURE_ALIGNMENT.md`, `docs/RECOMMENDATION_EXPLAINABILITY.md`, and `docs/RECOMMENDATION_DISAGREEMENT_ANALYSIS.md`.
