@@ -1746,15 +1746,26 @@
                         personality: cwiPersonality,
                         demand: cwiDemand
                     };
-                        console.log('Calling /api/cwi with:', cwiPayload);
+                        const cwiHeaders = { 'Content-Type': 'application/json' };
+                        const cwiCsrf = typeof cwGetCsrfToken === 'function' ? await cwGetCsrfToken() : '';
+                        if (cwiCsrf) cwiHeaders['X-CSRF-Token'] = cwiCsrf;
                         const cwiRes = await fetch('/api/cwi', {
                             method: 'POST',
-                            headers: { 'Content-Type': 'application/json' },
+                            credentials: 'include',
+                            headers: cwiHeaders,
                             body: JSON.stringify(cwiPayload)
                         });
+                        if (typeof handleAuthError === 'function' && handleAuthError(cwiRes)) {
+                            return;
+                        }
                         if (cwiRes.ok) {
                             cwiResult = await cwiRes.json();
-                            console.log('CWI Result:', cwiResult);
+                        } else {
+                            const errBody = await cwiRes.json().catch(() => ({}));
+                            const msg = typeof cwExtractErrorMessage === 'function'
+                                ? cwExtractErrorMessage(errBody, 'CWI calculation failed.')
+                                : (errBody.message || 'CWI calculation failed.');
+                            console.warn('CWI request error:', cwiRes.status, msg);
                         }
                 } catch (cwiErr) {
                     console.warn('CWI calculation failed (non-fatal):', cwiErr);

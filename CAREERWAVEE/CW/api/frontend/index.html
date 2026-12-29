@@ -476,36 +476,6 @@
   </div>
 </div> -->
 <script>
-        // Notification email logic
-        const notifyBtn = document.getElementById('notifyBtn');
-        if (notifyBtn) {
-          notifyBtn.onclick = async function() {
-            const email = localStorage.getItem('userEmail');
-            if (!email) {
-              alert('No user email found. Please log in.');
-              return;
-            }
-            notifyBtn.disabled = true;
-            notifyBtn.textContent = 'Sending...';
-            try {
-              const res = await fetch('/api/send-notification', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ email })
-              });
-              const data = await res.json();
-              if (data.success) {
-                alert('Notification email sent!');
-              } else {
-                alert('Failed to send email: ' + (data.error || 'Unknown error'));
-              }
-            } catch (e) {
-              alert('Error sending email: ' + e);
-            }
-            notifyBtn.disabled = false;
-            notifyBtn.textContent = 'Send Me a Reminder Email';
-          };
-        }
     // Profile icon dropdown logic
     const profileIcon = document.getElementById('profile_icon');
     const profileDropdown = document.getElementById('profile_dropdown');

@@ -32,16 +32,82 @@ function cwEscapeHtml(value) {
         .replace(/'/g, '&#39;');
 }
 
+function cwExtractErrorMessage(data, fallback) {
+    if (!data || typeof data !== 'object') return fallback || 'Request failed.';
+    if (data.error && typeof data.error === 'object' && data.error.message) {
+        return String(data.error.message);
+    }
+    if (typeof data.message === 'string' && data.message.trim()) {
+        return data.message;
+    }
+    if (typeof data.error === 'string' && data.error.trim()) {
+        return data.error;
+    }
+    return fallback || 'Request failed.';
+}
+
+async function cwApiRequest(url, options) {
+    const opts = Object.assign({}, options || {});
+    const method = (opts.method || 'GET').toUpperCase();
+    const isSameOrigin = typeof url === 'string' && url.startsWith('/');
+    if (!isSameOrigin) {
+        throw new Error('cwApiRequest only supports same-origin relative URLs');
+    }
+
+    const headers = Object.assign({}, opts.headers || {});
+    if (opts.body !== undefined && typeof opts.body !== 'string' && !(opts.body instanceof FormData)) {
+        headers['Content-Type'] = headers['Content-Type'] || 'application/json';
+        opts.body = JSON.stringify(opts.body);
+    }
+    if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(method) && !headers['X-CSRF-Token']) {
+        const csrf = await cwGetCsrfToken();
+        if (csrf) headers['X-CSRF-Token'] = csrf;
+    }
+
+    opts.method = method;
+    opts.credentials = 'include';
+    opts.headers = headers;
+
+    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    let timer = null;
+    if (controller && !opts.signal) {
+        opts.signal = controller.signal;
+        timer = setTimeout(function () { controller.abort(); }, opts.timeoutMs || 20000);
+    }
+    try {
+        const res = await fetch(url, opts);
+        if (handleAuthError(res)) {
+            throw new Error('Session expired. Please log in again.');
+        }
+        const ct = res.headers.get('content-type') || '';
+        if (opts.responseType === 'blob' || ct.includes('application/pdf')) {
+            if (!res.ok) throw new Error('Failed to download file (' + res.status + ')');
+            return { ok: true, status: res.status, blob: await res.blob(), response: res };
+        }
+        const data = ct.includes('application/json') ? await res.json().catch(() => ({})) : {};
+        if (!res.ok) {
+            const msg = cwExtractErrorMessage(data, 'Request failed (' + res.status + ')');
+            const err = new Error(msg);
+            err.status = res.status;
+            err.data = data;
+            throw err;
+        }
+        return { ok: true, status: res.status, data: data, response: res };
+    } finally {
+        if (timer) clearTimeout(timer);
+    }
+}
+
 // ── Session Validation: clear stale session state and redirect to login ───────
 // On every page that loads script.js, validate the httpOnly session cookie
-// against the server. If the session is expired, revoked, or invalid, redirect
-// to the login page immediately.
+// against the server. If the session is expired, revoked, or invalid (401),
+// redirect to the login page immediately.
 (function validateSession() {
     fetch('/api/auth/me', {
         credentials: 'include'
     })
         .then(function(res) {
-            if (res.status === 401 || res.status === 403) {
+            if (res.status === 401) {
                 localStorage.removeItem('userEmail');
                 var path = window.location.pathname;
                 if (!path.endsWith('login.html') && !path.endsWith('signup.html') && !path.endsWith('splash.html') && !path.endsWith('forgot_password.html')) {
@@ -52,9 +118,9 @@ function cwEscapeHtml(value) {
         .catch(function() { /* network error — leave page */ });
 })();
 
-// ── Global 401 handler helper ─────────────────────────────────────────────────
+// ── Global 401 handler helper (does not redirect on 403 authorization errors) ─
 function handleAuthError(response) {
-    if (response && (response.status === 401 || response.status === 403)) {
+    if (response && response.status === 401) {
         localStorage.removeItem('userEmail');
         window.location.replace('login.html');
         return true;
@@ -691,9 +757,10 @@ async function downloadPdfAsync(payload) {
     if (response.status === 202) {
       const data = await response.json();
       const taskId = data.task_id;
-      while (true) {
+      for (let attempt = 0; attempt < 30; attempt++) {
         await new Promise(r => setTimeout(r, 1000));
         const stRes = await fetch(`/download/pdf/status/${taskId}`, { credentials: 'include' });
+        if (handleAuthError(stRes)) return;
         if (stRes.ok) {
           const st = await stRes.json();
           if (st.status === 'done' && st.download_url) {
@@ -702,8 +769,12 @@ async function downloadPdfAsync(payload) {
           } else if (st.status === 'failed') {
             throw new Error(st.error || 'PDF report generation failed');
           }
+        } else {
+          const errJson = await stRes.json().catch(() => ({}));
+          throw new Error(cwExtractErrorMessage(errJson, 'Unable to check PDF task status.'));
         }
       }
+      throw new Error('PDF generation timed out. Please try again.');
     } else if (response.ok) {
       const blob = await response.blob();
       const url = URL.createObjectURL(blob);

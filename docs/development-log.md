@@ -157,3 +157,9 @@ Chronological record of verified engineering milestones, environment checks, and
 - Added `<main>`, `<h1>`, `<label for>` / `aria-label` associations (`0` unlabeled inputs across all `18` pages), `.cw-skip-link`, `:focus-visible`, `@media (prefers-reduced-motion: reduce)`, `.cw-table-wrap` (`admin.html`), `.cw-chart-wrap` (`dashboard.html`, `data_dashboard.html`), `.cw-mindmap-wrap` (`career_mindmap.html`), and `@media (max-width: 480px)` + `.btn { margin: 0 }` on auth pages (`FE-03`, `FE-04`, `FE-07` resolved).
 - Added `tests/test_frontend_accessibility.py` and `tests/test_responsive_contracts.py`, and updated `.github/workflows/ci.yml` (29 test modules).
 - Published `docs/FRONTEND_RESPONSIVE_IMPLEMENTATION.md`, `docs/FRONTEND_ACCESSIBILITY_IMPROVEMENTS.md`, `docs/FRONTEND_ACCESSIBILITY_TEST_REPORT.md`, and `docs/FRONTEND_VIEWPORT_VERIFICATION.md`.
+
+## 2026-12-29 — Phase 4, Task 4: Auth, Survey, Recommendation & CWI Integration Corrections
+- Resolved `FE-01` by removing the dead `notifyBtn` / `POST /api/send-notification` handler from `index.html`.
+- Resolved `FE-02` by updating `fit_score.html`'s `POST /api/cwi` call to include `credentials: 'include'`, `X-CSRF-Token` via `cwGetCsrfToken()`, `handleAuthError()`, and `cwExtractErrorMessage()`.
+- Added `cwExtractErrorMessage()` and `cwApiRequest()` in `script.js`, updated `handleAuthError()` / `validateSession()` to redirect strictly on `401` (not `403`), and bounded `downloadPdfAsync()` polling to 30 iterations.
+- Added `tests/test_frontend_api_integration.py` and `tests/test_frontend_auth_contracts.py` (`6 passed`), updated `.github/workflows/ci.yml` (31 test modules), and published `docs/FRONTEND_INTEGRATION_IMPLEMENTATION.md`, `docs/FRONTEND_AUTH_FLOW_VERIFICATION.md`, `docs/SURVEY_RECOMMENDATION_CWI_FLOW.md`, `docs/FRONTEND_API_ERROR_HANDLING.md`, and `docs/FRONTEND_BROWSER_INTEGRATION_REPORT.md`.
