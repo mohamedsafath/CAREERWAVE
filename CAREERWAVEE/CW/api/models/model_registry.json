@@ -67,5 +67,201 @@
         "active": false
       }
     }
+  },
+  "survey_classifier_logistic_regression": {
+    "active_version": null,
+    "versions": {
+      "survey-v1": {
+        "path": "artifacts/experimental/logistic_regression/survey-v1/survey_logistic_regression.pkl",
+        "sha256": "17203a611a9273ada17110842e8025398bacb80e881543edecc7c5bdeb6ce3f3",
+        "algorithm": "logistic_regression",
+        "feature_schema_version": "careerwave.survey.v1",
+        "dataset_fingerprint": "29bbe7dc6afb30f0a8e54f2db64d5b42f88dc46897f1d59a7772d3a43c094500",
+        "dataset_provenance": "SYNTHETIC_RULE_APPROXIMATION",
+        "training_configuration": {
+          "seed": 42,
+          "hyperparameters": {
+            "C": 1.0,
+            "max_iter": 500,
+            "random_state": 42
+          },
+          "split": {
+            "seed": 42,
+            "group_strategy": "feature_vector_sha256",
+            "train_rows": 14231,
+            "val_rows": 2847,
+            "test_rows": 2847,
+            "train_group_count": 14231,
+            "val_group_count": 2847,
+            "test_group_count": 2847,
+            "overlap_count": 0
+          },
+          "benchmarks": {
+            "train_time_sec": 0.1091,
+            "eval_time_sec": 0.0143,
+            "artifact_size_kb": 9.28,
+            "load_time_ms": 0.528,
+            "single_inference_ms": 0.761,
+            "batch_256_inference_ms": 0.837
+          }
+        },
+        "evaluation_metrics": {
+          "accuracy": 0.934,
+          "macro_precision": 0.9344,
+          "macro_recall": 0.9339,
+          "macro_f1": 0.9339,
+          "weighted_precision": 0.9345,
+          "weighted_recall": 0.934,
+          "weighted_f1": 0.9339,
+          "baseline_accuracy": 0.0502,
+          "accuracy_lift_over_baseline": 0.8838
+        },
+        "evaluation_status": "evaluated_synthetic",
+        "status": "evaluated_synthetic",
+        "dependency_versions": {
+          "python": "3.13.5",
+          "scikit_learn": "1.8.0",
+          "xgboost": "3.2.0",
+          "pandas": "2.2.3",
+          "numpy": "2.3.5"
+        },
+        "limitations": "Evaluated on synthetic rule-approximation data; does not establish real-world student suitability.",
+        "created_at": "2026-12-29T04:42:25.323617+00:00",
+        "active": false
+      }
+    }
+  },
+  "survey_classifier_random_forest": {
+    "active_version": null,
+    "versions": {
+      "survey-v1": {
+        "path": "artifacts/experimental/random_forest/survey-v1/survey_random_forest.pkl",
+        "sha256": "16de99426cdb94dccc9073ef52747d3b7406b2fb0775be87cfbf353606d0d30a",
+        "algorithm": "random_forest",
+        "feature_schema_version": "careerwave.survey.v1",
+        "dataset_fingerprint": "29bbe7dc6afb30f0a8e54f2db64d5b42f88dc46897f1d59a7772d3a43c094500",
+        "dataset_provenance": "SYNTHETIC_RULE_APPROXIMATION",
+        "training_configuration": {
+          "seed": 42,
+          "hyperparameters": {
+            "n_estimators": 100,
+            "max_depth": 12,
+            "random_state": 42,
+            "n_jobs": 1
+          },
+          "split": {
+            "seed": 42,
+            "group_strategy": "feature_vector_sha256",
+            "train_rows": 14231,
+            "val_rows": 2847,
+            "test_rows": 2847,
+            "train_group_count": 14231,
+            "val_group_count": 2847,
+            "test_group_count": 2847,
+            "overlap_count": 0
+          },
+          "benchmarks": {
+            "train_time_sec": 0.5068,
+            "eval_time_sec": 0.0587,
+            "artifact_size_kb": 48951.97,
+            "load_time_ms": 33.293,
+            "single_inference_ms": 2.54,
+            "batch_256_inference_ms": 5.392
+          }
+        },
+        "evaluation_metrics": {
+          "accuracy": 0.9276,
+          "macro_precision": 0.928,
+          "macro_recall": 0.9276,
+          "macro_f1": 0.9276,
+          "weighted_precision": 0.928,
+          "weighted_recall": 0.9276,
+          "weighted_f1": 0.9276,
+          "baseline_accuracy": 0.0502,
+          "accuracy_lift_over_baseline": 0.8774
+        },
+        "evaluation_status": "evaluated_synthetic",
+        "status": "evaluated_synthetic",
+        "dependency_versions": {
+          "python": "3.13.5",
+          "scikit_learn": "1.8.0",
+          "xgboost": "3.2.0",
+          "pandas": "2.2.3",
+          "numpy": "2.3.5"
+        },
+        "limitations": "Evaluated on synthetic rule-approximation data; does not establish real-world student suitability.",
+        "created_at": "2026-12-29T04:42:26.911064+00:00",
+        "active": false
+      }
+    }
+  },
+  "survey_classifier_xgboost": {
+    "active_version": null,
+    "versions": {
+      "survey-v1": {
+        "path": "artifacts/experimental/xgboost/survey-v1/survey_xgboost.pkl",
+        "sha256": "2fb02a7ae6de07003983b2011e332263666c102ef39a219c11ea80603a2608dd",
+        "algorithm": "xgboost",
+        "feature_schema_version": "careerwave.survey.v1",
+        "dataset_fingerprint": "29bbe7dc6afb30f0a8e54f2db64d5b42f88dc46897f1d59a7772d3a43c094500",
+        "dataset_provenance": "SYNTHETIC_RULE_APPROXIMATION",
+        "training_configuration": {
+          "seed": 42,
+          "hyperparameters": {
+            "n_estimators": 150,
+            "max_depth": 5,
+            "learning_rate": 0.1,
+            "subsample": 0.8,
+            "colsample_bytree": 0.8,
+            "eval_metric": "mlogloss",
+            "tree_method": "hist",
+            "random_state": 42,
+            "n_jobs": 1
+          },
+          "split": {
+            "seed": 42,
+            "group_strategy": "feature_vector_sha256",
+            "train_rows": 14231,
+            "val_rows": 2847,
+            "test_rows": 2847,
+            "train_group_count": 14231,
+            "val_group_count": 2847,
+            "test_group_count": 2847,
+            "overlap_count": 0
+          },
+          "benchmarks": {
+            "train_time_sec": 1.2295,
+            "eval_time_sec": 0.089,
+            "artifact_size_kb": 4983.15,
+            "load_time_ms": 9.231,
+            "single_inference_ms": 1.155,
+            "batch_256_inference_ms": 4.762
+          }
+        },
+        "evaluation_metrics": {
+          "accuracy": 0.9273,
+          "macro_precision": 0.9276,
+          "macro_recall": 0.9273,
+          "macro_f1": 0.9272,
+          "weighted_precision": 0.9277,
+          "weighted_recall": 0.9273,
+          "weighted_f1": 0.9272,
+          "baseline_accuracy": 0.0502,
+          "accuracy_lift_over_baseline": 0.8771
+        },
+        "evaluation_status": "evaluated_synthetic",
+        "status": "evaluated_synthetic",
+        "dependency_versions": {
+          "python": "3.13.5",
+          "scikit_learn": "1.8.0",
+          "xgboost": "3.2.0",
+          "pandas": "2.2.3",
+          "numpy": "2.3.5"
+        },
+        "limitations": "Evaluated on synthetic rule-approximation data; does not establish real-world student suitability.",
+        "created_at": "2026-12-29T04:42:28.855823+00:00",
+        "active": false
+      }
+    }
   }
 }

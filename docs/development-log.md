@@ -72,3 +72,11 @@ Chronological record of verified engineering milestones, environment checks, and
 - Fixed `/api/cwi` so deterministic CWI scoring remains available (`200 OK`) even when optional `cwi_model` is `None`.
 - Added `CAREERWAVEE/tests/test_ml_pipeline.py` (6 tests) and updated `.github/workflows/ci.yml`.
 - Published `docs/TRAINING_DATA_SCHEMA.md`, `docs/TRAINING_PIPELINE.md`, `docs/MODEL_EVALUATION_PROTOCOL.md`, `docs/MODEL_REGISTRY.md`, and `docs/ML_FAIRNESS_AND_LIMITATIONS.md`.
+
+## 2026-12-29 — Phase 2, Task 5: 4-Model Benchmark, Split Isolation & Dashboard Restoration
+- Enforced split-manifest SHA-256 verification and held-out isolation in `splitting.py`, `retrain_pipeline.py`, and `scripts/evaluate_models.py`.
+- Generated `data/generated/synthetic_survey_v1.csv` (20,000 rows, SHA-256 `29bbe7dc...`, 19,925 prepared rows after deduplication/conflict removal; Train 14,231 / Val 2,847 / Held-Out Test 2,847 with 0 group overlap).
+- Benchmarked all 4 candidates via `scripts/benchmark_models.py`: `logistic_regression` achieved highest held-out accuracy (`0.9340`, macro F1 `0.9339`), best 10-Q robustness (`0.7713`), and smallest artifact (`9.28 KB`), registered as `evaluated_synthetic` (`active: false`).
+- Restored `/api/cwi-dashboard` and `/api/master-dashboard` with tracked, explicitly labeled `SYNTHETIC_DEMO_AGGREGATE` fixtures (`CAREERWAVEE/CW/api/fixtures/`).
+- Added `CAREERWAVEE/tests/test_dashboards_and_evaluation.py` and updated `.github/workflows/ci.yml`.
+- Published `docs/MODEL_COMPARISON_REPORT.md`, `docs/SYNTHETIC_BENCHMARK.md`, `docs/MODEL_ROBUSTNESS_REPORT.md`, and `docs/DASHBOARD_ANALYTICS_CONTRACTS.md`.

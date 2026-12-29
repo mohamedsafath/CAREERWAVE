@@ -17,9 +17,9 @@
 - [x] **Task 2:** Recover historical datasets and training scripts from `full-dataset-backup` (`9ed18f5`) into gitignored `data/recovered/`, create `scripts/audit_datasets.py` + tests, and publish `docs/DATASET_INVENTORY.md`, `docs/DATA_PROVENANCE.md`, `docs/DATA_QUALITY_REPORT.md`, `docs/HISTORICAL_TRAINING_AUDIT.md`, and `docs/MODEL_DATASET_COMPATIBILITY.md`.
 - [x] **Task 3:** Fix inference & guardrail contracts (`services/career_contracts.py`, `CAREERWAVE_EXPERIMENTAL_ML` opt-in guardrail, `/api/cwi` & `cwi.html` career/category separation + deterministic CWI scoring, dead `grade_model` load removal, `groq_recommender` `llm_client` routing) and publish `docs/INFERENCE_CONTRACTS.md`, `docs/ML_GUARDRAILS.md`, and `docs/CWI_SCORING_CONTRACT.md`.
 - [x] **Task 4:** Build reproducible ML training & evaluation infrastructure (`CAREERWAVEE/CW/api/ml/`, `configs/training_config.json`, `scripts/generate_training_data.py`, `validate_training_data.py`, `train_models.py`, `evaluate_models.py`), replace `retrain_pipeline.py`, upgrade `model_registry.json`, fix deterministic `/api/cwi` availability without optional models, add `test_ml_pipeline.py`, and update CI.
-- [ ] **Task 5:** Execute full candidate training & evaluation on clean 4-category data, restore verified dashboard analytics, and produce final Phase 2 evaluation report.
+- [x] **Task 5:** Enforce held-out split-manifest isolation in `evaluate_models.py`, benchmark all 4 classifier candidates on `synthetic_survey_v1.csv` (`logistic_regression` top experimental candidate at `0.9340` held-out accuracy; production promotion blocked), restore `/api/cwi-dashboard` and `/api/master-dashboard` with labeled aggregate demo fixtures, and publish `docs/MODEL_COMPARISON_REPORT.md`, `docs/SYNTHETIC_BENCHMARK.md`, `docs/MODEL_ROBUSTNESS_REPORT.md`, and `docs/DASHBOARD_ANALYTICS_CONTRACTS.md`.
 
-## Phase 3: Backend Completion
+## Phase 3: Backend Completion — NEXT
 - [ ] Audit and repair all Flask endpoints (`CAREERWAVEE/CW/api/`).
 - [ ] Implement secure authentication and email-based password recovery (OTP never returned to client, expiry, one-time use, rate limits, session revocation).
 - [ ] Improve session management, input validation, and authorization on student records.

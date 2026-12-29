@@ -20,7 +20,7 @@ from sklearn.ensemble import RandomForestClassifier
 from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import LabelEncoder, OneHotEncoder, StandardScaler
+from sklearn.preprocessing import FunctionTransformer, LabelEncoder, OneHotEncoder, StandardScaler
 from xgboost import XGBClassifier
 
 from ml.feature_schema import (
@@ -32,6 +32,11 @@ from ml.feature_schema import (
 )
 
 
+def _to_float_array(X: Any) -> np.ndarray:
+    """Cast numeric feature block to float64 so SimpleImputer(fill_value=3.0) accepts int64 and float64."""
+    return np.asarray(X, dtype=float)
+
+
 def build_preprocessor() -> ColumnTransformer:
     """Create reproducible preprocessing pipeline (fit only on training data)."""
     cat_pipe = Pipeline([
@@ -39,6 +44,7 @@ def build_preprocessor() -> ColumnTransformer:
         ("onehot", OneHotEncoder(handle_unknown="ignore", sparse_output=False)),
     ])
     num_pipe = Pipeline([
+        ("to_float", FunctionTransformer(_to_float_array)),
         ("imputer", SimpleImputer(strategy="constant", fill_value=3.0)),
         ("scaler", StandardScaler()),
     ])

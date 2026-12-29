@@ -95,6 +95,8 @@ CAREER_CATALOG_PATH = BASE_DIR / "career_catalog.json"
 CWI_MODEL_PATH = get_active_model_path("xgb_cwi_pipeline", BASE_DIR / "xgb_cwi_pipeline.pkl")
 CWI_DATASET_XLSX_PATH = PROJECT_ROOT / "data" / "cwi_dataset_30000.xlsx"
 CWI_DATASET_CSV_PATH = PROJECT_ROOT / "data" / "cwi_dataset_30000.csv"
+CWI_DASHBOARD_FIXTURE_PATH = BASE_DIR / "fixtures" / "cwi_dashboard_demo.json"
+MASTER_DASHBOARD_FIXTURE_PATH = BASE_DIR / "fixtures" / "master_dashboard_demo.json"
 
 logger = logging.getLogger(__name__)
 logging.basicConfig(level=logging.INFO)
@@ -1248,24 +1250,33 @@ _cwi_dashboard_cache: dict | None = None
 
 
 def _build_cwi_dashboard_cache() -> dict:
-    """Read the CWI dataset once and cache the result in memory."""
+    """Load CWI dashboard aggregates from dataset if present, else verified synthetic demo fixture."""
     try:
-        df = pd.read_excel(CWI_DATASET_XLSX_PATH)
+        try:
+            df = pd.read_excel(CWI_DATASET_XLSX_PATH)
+        except Exception:
+            df = pd.read_csv(CWI_DATASET_CSV_PATH)
+        career_counts_series = df["recommended_career"].value_counts()
+        career_labels = career_counts_series.index.tolist()
+        career_counts_vals = [int(x) for x in career_counts_series.values.tolist()]
+        cwi_avgs = [round(float(x), 2) for x in df.groupby("recommended_career")["cwi"].mean().reindex(career_labels).tolist()]
+        feature_labels = ["interest_match", "skill_match", "academic_score", "personality_alignment", "demand_score"]
+        feature_avgs = [round(float(df[f].mean()), 2) for f in feature_labels]
+        return {
+            "data_source": "SYNTHETIC_DEMO_AGGREGATE",
+            "is_demo_data": True,
+            "sample_count": int(len(df)),
+            "career_labels": career_labels,
+            "career_counts": career_counts_vals,
+            "cwi_avgs": cwi_avgs,
+            "feature_labels": feature_labels,
+            "feature_avgs": feature_avgs,
+            "disclaimer": "Synthetic demonstration aggregates only; does not represent real CareerWave users.",
+        }
     except Exception:
-        df = pd.read_csv(CWI_DATASET_CSV_PATH)
-    career_counts_series = df["recommended_career"].value_counts()
-    career_labels = career_counts_series.index.tolist()
-    career_counts_vals = career_counts_series.values.tolist()
-    cwi_avgs = df.groupby("recommended_career")["cwi"].mean().reindex(career_labels).tolist()
-    feature_labels = ["interest_match", "skill_match", "academic_score", "personality_alignment", "demand_score"]
-    feature_avgs = [float(df[f].mean()) for f in feature_labels]
-    return {
-        "career_labels": career_labels,
-        "career_counts": career_counts_vals,
-        "cwi_avgs": cwi_avgs,
-        "feature_labels": feature_labels,
-        "feature_avgs": feature_avgs,
-    }
+        if CWI_DASHBOARD_FIXTURE_PATH.is_file():
+            return json.loads(CWI_DASHBOARD_FIXTURE_PATH.read_text(encoding="utf-8"))
+        raise
 
 
 # Dashboard TTL Cache instance (5-minute / 300s TTL)
@@ -1324,6 +1335,13 @@ def master_dashboard():
 
         dataset_path = next((path for path in dataset_candidates if os.path.exists(path)), None)
         if not dataset_path:
+            if MASTER_DASHBOARD_FIXTURE_PATH.is_file():
+                res_data = json.loads(MASTER_DASHBOARD_FIXTURE_PATH.read_text(encoding="utf-8"))
+                _dashboard_ttl_cache.set(cache_key, res_data)
+                save_dashboard_snapshot(cache_key, res_data)
+                resp = make_response(jsonify(res_data))
+                resp.headers["X-Cache"] = "DEMO"
+                return resp
             snapshot = get_latest_dashboard_snapshot(cache_key)
             if snapshot:
                 resp = make_response(jsonify(snapshot))

@@ -1,0 +1,74 @@
+{
+  "data_source": "SYNTHETIC_DEMO_AGGREGATE",
+  "is_demo_data": true,
+  "provenance": "SYNTHETIC_FORMULA_CWI_30000",
+  "sample_count": 30000,
+  "career_labels": [
+    "AI Engineer",
+    "Software Engineer",
+    "UX Designer",
+    "Robotics Engineer",
+    "CFA",
+    "Content Creator",
+    "Accountant",
+    "Graphic Designer",
+    "Financial Analyst",
+    "Data Scientist",
+    "Animator",
+    "Investment Banker"
+  ],
+  "career_counts": [
+    2591,
+    2552,
+    2548,
+    2529,
+    2514,
+    2498,
+    2498,
+    2489,
+    2468,
+    2449,
+    2437,
+    2427
+  ],
+  "cwi_avgs": [
+    68.72,
+    68.36,
+    68.78,
+    68.9,
+    68.85,
+    68.38,
+    68.86,
+    68.99,
+    68.56,
+    68.65,
+    68.65,
+    68.65
+  ],
+  "feature_labels": [
+    "interest_match",
+    "skill_match",
+    "academic_score",
+    "personality_alignment",
+    "demand_score"
+  ],
+  "feature_avgs": [
+    69.83,
+    64.83,
+    70.13,
+    70.1,
+    69.99
+  ],
+  "category_distribution": {
+    "STEM": 10121,
+    "Creative": 9972,
+    "Finance": 9907
+  },
+  "cwi_score_bands": {
+    "Good": 21872,
+    "Moderate": 5006,
+    "Excellent": 3121,
+    "Low": 1
+  },
+  "disclaimer": "Synthetic demonstration aggregates only; does not represent real CareerWave users."
+}

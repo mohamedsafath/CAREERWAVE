@@ -18,7 +18,7 @@ from typing import Any
 from ml.data_preparation import load_and_prepare_dataset
 from ml.evaluation import evaluate_classifier
 from ml.registry import DEFAULT_REGISTRY_PATH, register_experimental_model
-from ml.splitting import leakage_resistant_split
+from ml.splitting import leakage_resistant_split, save_split_manifest
 from ml.training import save_experimental_artifact, train_candidate_model
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
@@ -50,6 +50,12 @@ def run_training_pipeline(
         val_size=val_size,
         seed=seed,
     )
+    manifest_path = save_split_manifest(
+        split_meta,
+        dataset_sha256=prep_report["source_sha256"],
+        manifest_path=eval_dir / f"split_manifest_{version_tag}.json",
+    )
+    compact_split = {k: v for k, v in split_meta.items() if k not in ("train_groups", "val_groups", "test_groups")}
 
     results: dict[str, Any] = {}
     baseline_acc: float | None = None
@@ -79,7 +85,12 @@ def run_training_pipeline(
             bundle,
             artifacts_dir / algo / version_tag,
             artifact_name=f"survey_{algo}",
-            metadata={"split": split_meta, "validation_eval": val_eval["metrics"]},
+            metadata={
+                "split": compact_split,
+                "split_manifest_path": str(manifest_path),
+                "dataset_sha256": prep_report["source_sha256"],
+                "validation_eval": val_eval["metrics"],
+            },
         )
 
         eval_dir.mkdir(parents=True, exist_ok=True)
@@ -96,7 +107,7 @@ def run_training_pipeline(
                 feature_schema_version=bundle["feature_schema_version"],
                 dataset_fingerprint=prep_report["source_sha256"],
                 dataset_provenance=prep_report["provenance"],
-                training_config={"seed": seed, "hyperparameters": bundle["hyperparameters"], "split": split_meta},
+                training_config={"seed": seed, "hyperparameters": bundle["hyperparameters"], "split": compact_split},
                 evaluation_report=test_eval,
                 registry_path=registry_path,
             )
@@ -110,7 +121,8 @@ def run_training_pipeline(
 
     return {
         "preparation": prep_report,
-        "split": split_meta,
+        "split": compact_split,
+        "split_manifest_path": str(manifest_path),
         "models": results,
         "promoted": False,
     }
